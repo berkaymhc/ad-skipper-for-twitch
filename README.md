@@ -1,116 +1,185 @@
-# TTV Kesintisiz (Firefox)
+# Ad Skipper for Twitch
 
-Twitch reklam arasında yayını **reklamsız bir yedek akıştan** oynatmaya çalışan Firefox eklentisi.
+<p align="center">
+  <img src="icons/icon.svg" width="88" alt="Ad Skipper for Twitch icon">
+</p>
 
-## Nasıl çalışır
+<p align="center">
+  <strong>Keep Twitch streams playing through ad breaks.</strong><br>
+  A free Firefox extension that switches to an ad-free backup stream of the same channel — or mutes and covers the ad when no clean backup exists.
+</p>
 
-1. Twitch reklamları ayrı bir adresten değil, video çalma listesinin (`.m3u8`) içine gömerek gönderir.
-2. Eklenti, Firefox'un `webRequest.filterResponseData` özelliğiyle bu listeleri oynatıcıya ulaşmadan yakalar.
-3. Listede reklam segmenti görürse, aynı yayının farklı oynatıcı türleri için (`site/ps4`, `site/android`, `autoplay`, `embed`, …) Twitch'ten yeni jeton alır. Hepsini paralel dener ve reklamsız gelen ilk akışı seçer.
-4. Reklam süresince oynatıcıya o reklamsız akışın segmentlerini verir; yayın kesilmeden devam eder. Yedek playlist'in sıra numaraları kanal başına sabitlenir (kaliteler arasında ortak); ilk yedek segment her zaman oynatıcının gördüğü son yerel segmentten sonra numaralanır. fMP4 yayınlarda eski segmentler kırpılırken `#EXT-X-MAP` başlatma satırı korunur.
-5. Hiçbir yedek reklamsız değilse reklam oynatıcıya olduğu gibi bırakılır, çünkü segmentleri atmak oynatıcıya "yayın kapandı" dedirtiyor. Eklenti sesi kapatır ve oynatıcının üstünü geri sayımlı bir perdeyle örter. Reklam bitince ses ve görüntü geri gelir.
-6. Yedek akışa geçildiğinde oynatıcının tamponunda birkaç saniyelik reklam kalmış olabilir. Twitch'in "Reklam" etiketi görünür kaldığı sürece perde kalkmaz. Eklenti tampondaki reklamı ileri sararak atlar.
-7. Yayın açıldıktan birkaç saniye sonra eklenti arka planda "hazır" yedek oturumlar açar ve canlı tutar. Reklam bloğu başlamadan önce açılmış oturumlar o reklamı almıyor, bu yüzden yayın ortası reklamda çoğunlukla anında temiz bir kaynak bulunur.
-   - **Önceden ısıtma (prewarm):** Fare bir Twitch kanal bağlantısının üzerine gelince eklenti önceden BİR yedek oturum (`site/ps4`) açar. Kanala tıklanınca diğer ikisini (`popout/web`, `site/xbox`) açar. Ayar: `prewarmHover` (varsayılan açık).
-   - **Açılış kapısı:** Önceden ısıtma yoksa sayfanın ilk master playlist isteği, yedek oturumlar açılırken en fazla 2,5 sn bekletilir. Reklam başlamadan ÖNCE açılan oturumlar çoğunlukla reklamsız kalır; böylece preroll anında yedek akışla değiştirilir. Ayar: `prewarmGate` (varsayılan açık).
-   - Sayfaya giden durum mesajları (perde) 3 sn'de bir yeniden gönderilir; sayfa hâlâ yükleniyor olsa bile perde kapanır.
-8. Bazı reklamlar akışın içinde değil. Playlist'te sadece `twitch-maf-ad` etiketi görünür ve segmentler canlı kalır. Eklenti Twitch sayfasından Amazon reklam sunucularına (`amazon-adsystem.com`, `media-amazon.com`) giden istekleri engeller. Twitch bu sırada küçük bir ikinci oynatıcı ("picture-by-picture") açabilir. Eklenti onu tanır ve ana oturumun durumunu bozmaz.
+<p align="center">
+  <a href="https://addons.mozilla.org/addon/ad-skipper-for-twitch/"><img src="https://img.shields.io/amo/v/ad-skipper-for-twitch?label=Firefox%20Add-ons&color=9146FF" alt="Firefox Add-ons version"></a>
+  <img src="https://img.shields.io/badge/Firefox-115%2B-FF7139?logo=firefoxbrowser&logoColor=white" alt="Firefox 115+">
+  <img src="https://img.shields.io/badge/Firefox%20Android-120%2B-FF7139?logo=firefoxbrowser&logoColor=white" alt="Firefox Android 120+">
+  <img src="https://img.shields.io/badge/data%20collection-none-2ea44f" alt="No data collection">
+</p>
 
-Twitch değişikliklerine karşı güncellenecek her şey `src/config.js` içindedir: reklam işaretleri, oynatıcı türü listeleri, süreler.
+<p align="center">
+  <a href="https://addons.mozilla.org/addon/ad-skipper-for-twitch/"><strong>Install from Firefox Add-ons →</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/berkaymhc/ad-skipper-for-twitch/issues">Report a bug</a>
+</p>
 
-## Test için yükleme
+![Same stream, same moment: no add-on on the left, Ad Skipper on the right](docs/images/same-stream.png)
 
-1. Firefox'ta adres çubuğuna `about:debugging#/runtime/this-firefox` yaz.
-2. **Geçici Eklenti Yükle…** düğmesine bas ve bu klasördeki `manifest.json` dosyasını seç.
-3. Twitch'te bir yayın aç. Araç çubuğundaki mor kalkan simgesi durumu ve sayaçları gösterir.
-4. Reklam gelince oynatıcının sol üstünde bir etiket çıkar:
-   - **Yeşil:** yayın yedek akıştan devam ediyor.
-   - **Turuncu:** reklamsız akış bulunamadı, reklam atlanıyor.
-5. Sorun olursa simgeye tıkla ve **Logları kopyala** de, logları gönder. Daha fazla ayrıntı için önce **Ayrıntılı log** kutusunu işaretle.
+*Same channel, same moment. Left: no add-on, a stitched ad. Right: Ad Skipper, the stream keeps playing.*
 
-Geçici eklenti Firefox kapanınca kalkar. Her açılışta yeniden yüklemek gerekir.
+## What it does
 
-İpucu: reklam görmek için gizli pencerede ya da çıkış yapmış olarak, yeni açılan bir yayına girmek en kolay yol (preroll).
+- **Keeps the live stream playing.** When Twitch stitches an ad into the HLS playlist, the extension finds an ad-free backup stream of the same channel and splices its segments into the player's timeline.
+- **Pre-warms backup sessions.** A backup session is opened when you hover a channel link, and the remaining sessions are opened as the stream loads. Ads that would otherwise hit at stream start are often skipped before they begin.
+- **Falls back to a curtain.** If every backup still contains the same ad, the extension leaves the ad segments alone (removing them makes the player think the stream ended), mutes the video and covers the player with a dark countdown curtain until the stream returns.
+- **Blocks out-of-stream ad requests.** Ads served outside the video playlist (`amazon-adsystem.com`, `media-amazon.com`) are blocked inside Twitch tabs.
+- **No account, no tracking, no proxy, no server.** Settings and diagnostic logs stay in your browser. The extension only talks to Twitch's own servers.
+- **Firefox desktop + Android.** The interface is available in English and Turkish.
 
-## Geliştirme
+## How it works
 
-Otomatik test düzeneği (`tools/harness`) eklentiyi ayrı bir Firefox profiline yükler, kanalları açar ve eklenti loglarını, sayfa durumunu ve ekran görüntülerini `tools/harness/out/` altına kaydeder:
+<img src="docs/images/how-it-works.png" alt="How Ad Skipper for Twitch works: detect the ad, find a clean backup, keep playing, or cover the ad" width="100%">
+
+1. Twitch inserts ad segments into the same HLS playlist as the live stream. There is no separate ad URL to block.
+2. The extension intercepts playlist responses with Firefox's `webRequest.filterResponseData` before the player sees them.
+3. When ad segments are detected, it requests fresh playback tokens for the same channel from several player types (`site/ps4`, `popout/web`, `site/xbox`, `site/tv`, `site/android`, `frontpage/web`, …), opens them in parallel in the background and keeps the clean ones warm.
+4. It splices clean segments into the player's existing timeline. Media sequence numbers stay stable across qualities, and fMP4 `#EXT-X-MAP` initialization data is preserved.
+5. If no clean backup exists, the ad is left in the player as-is (dropping the segments would make the player think the stream ended). The extension mutes the video and covers the player with a curtain until the ad is over.
+6. When a backup takes over, a few seconds of ad may still sit in the player's buffer. The curtain stays up while Twitch's ad indicator is visible, and the extension seeks past the buffered ad.
+7. The player status label and the popup show whether the stream is running from the original source or a backup.
+
+All Twitch-specific tunables — ad markers, player-type lists, timings and limits — live in [`src/config.js`](src/config.js).
+
+## Screenshots
+
+| Popup — backup stream active | Popup — advanced diagnostics |
+| --- | --- |
+| <img src="docs/images/popup.png" width="330" alt="Popup showing a backup stream during an ad break"> | <img src="docs/images/popup-advanced.png" width="330" alt="Popup advanced view with ad-break counters and Copy logs"> |
+
+| No clean backup: muted ad behind a curtain | Private by design |
+| --- | --- |
+| <img src="docs/images/curtain.png" width="100%" alt="Curtain fallback: the ad is muted and covered while the stream is unavailable"> | <img src="docs/images/privacy.png" width="100%" alt="Privacy: free, no tracking, no data collection, no account, no proxy, Firefox desktop and Android"> |
+
+## Field test
+
+Across **50 channel opens** in December 2026, a clean browser showed **10 visible ads**. With Ad Skipper for Twitch, **11 ad breaks were caught**:
+
+| Result | Count |
+| --- | ---: |
+| Skipped invisibly via a backup stream | 8 |
+| Covered by the curtain | 3 |
+| **Visible ads** | **0** |
+
+Results vary by channel, region and Twitch's ad delivery. The extension does not hide the fact that a curtain may appear when Twitch refuses to serve a clean backup.
+
+## Install
+
+### Firefox Add-ons (recommended)
+
+[**Ad Skipper for Twitch on Firefox Add-ons**](https://addons.mozilla.org/addon/ad-skipper-for-twitch/)
+
+Firefox checks AMO for updates automatically (usually within 24 hours), so installed users receive new versions without reinstalling.
+
+### Firefox for Android
+
+Open the AMO link in Firefox for Android 120 or newer and tap **Add to Firefox**. The extension uses the same codebase on desktop and Android.
+
+### From source (temporary)
+
+1. Open `about:debugging#/runtime/this-firefox` in Firefox.
+2. Click **Load Temporary Add-on…**.
+3. Select `manifest.json` in this repository.
+
+A temporary add-on is removed when Firefox closes. For normal use, install the signed build from AMO.
+
+## Privacy and permissions
+
+**Data collection: none.** No analytics, no telemetry, no account, no remote server of our own. Settings and logs are stored locally with `browser.storage.local`.
+
+| Permission | Why it is needed |
+| --- | --- |
+| `webRequest`, `webRequestBlocking` | Read and rewrite Twitch HLS playlists; block ad requests. |
+| `storage` | Save settings and a local diagnostic log. |
+| `clipboardWrite` | “Copy logs” in the popup and copying wallet addresses in the support section. |
+| `*.twitch.tv`, `*.ttvnw.net`, `*.live-video.net` | Fetch playback tokens, master playlists and media playlists from Twitch. |
+| `*.amazon-adsystem.com`, `*.media-amazon.com` | Block out-of-stream ad requests inside Twitch tabs. |
+
+The extension never routes your traffic through a proxy or a third-party server. See [`store/privacy-policy.md`](store/privacy-policy.md) for the full policy.
+
+## Limitations
+
+- **Pre-roll ads are tied to the viewer's IP.** While a pre-roll block is active, every new backup session can receive the same ad. The curtain may stay up for roughly 30–35 seconds until a clean source appears. Pre-warming reduces this, but cannot guarantee an instant skip.
+- **No clean backup means a curtain.** The ad plays muted behind the curtain; the stream returns when the ad ends.
+- **Backup quality can be lower.** Some backup player types only provide 360p, so quality may drop for the duration of the ad.
+- **A short stutter can occur** when switching between the original stream and a backup.
+- **Twitch changes its delivery regularly.** If a change breaks playback, an extension update may be required.
+- **Firefox only.** There is no Chrome, Edge or Safari version. Desktop requires Firefox 115+; Android requires Firefox 120+.
+- **Not affiliated with Twitch.** Twitch is a trademark of Twitch Interactive, Inc.
+
+## Development
+
+Requirements: Node.js and npm; Firefox for manual testing. The test harness is Windows-oriented and expects Firefox at its default install path.
 
 ```sh
-cd tools/harness && npm install
-node run.js --zap 45 --minutes 30 --headless   # popüler kanallar arasında gez (preroll testi)
-node run.js --top 4 --minutes 90 --headless    # en popüler 4 kanalı uzun süre izle (midroll testi)
-node run.js --zap 45 --minutes 30 --noext      # karşılaştırma için eklentisiz
+npm install
+npm test          # unit + integration tests (65 tests)
+npm run lint      # Mozilla web-ext lint
+npm run build     # writes web-ext-artifacts/ad_skipper_for_twitch-<version>.zip
+npm start         # opens a temporary Firefox profile with the extension loaded
 ```
 
-Diğer seçenekler: `--pool N` (kanal havuzunu oyun kategorileri üzerinden 30'un ötesine genişletir), `--prewarm SANİYE`, `--hq` (varsayılan olarak test tarayıcıları bant genişliğini korumak için 160p oynatır). Geçici Firefox profilleri `tools/harness/tmp` altında (D: sürücüsünde) oluşturulur.
+`npm run build` is the package to upload to AMO. `docs/`, `test/`, `tools/`, `store/` and development files are excluded from the built extension.
+
+### Project layout
+
+| Path | Purpose |
+| --- | --- |
+| `src/background.js` | Playlist interception, backup sessions, status reporting, ad-request blocking. |
+| `src/m3u8.js` | HLS playlist parsing and serialization. |
+| `src/splice.js` | Virtual timeline and segment splicing. |
+| `src/score.js` | Backup-source scoring and circuit breaker. |
+| `src/twitch.js` | Twitch GraphQL and playback-token helpers. |
+| `src/content.js` | In-page status label, curtain and out-of-stream video handling. |
+| `src/config.js` | Ad markers, player types, timings and limits. |
+| `popup/` | Toolbar popup UI and diagnostics. |
+| `_locales/` | English and Turkish strings. |
+| `test/` | Node test suite. |
+| `tools/harness/` | Selenium/Firefox field-test harness. |
+| `tools/disabled/` | Archived experimental modules that are **not** shipped. |
+| `store/` | AMO listing text, privacy policy and release notes. |
+
+### Field-test harness
+
+The harness loads the extension into a separate temporary Firefox profile, opens Twitch channels, records the extension log and the real player state, and saves screenshots:
 
 ```sh
-npm test        # birim/entegrasyon testleri (playlist, splice, puanlama, arka plan, içerik betiği)
-npm run lint    # Mozilla'nın AMO doğrulayıcısı (web-ext lint)
-npm start       # eklenti yüklü temiz bir Firefox profili açar
-npm run build   # AMO'ya yüklenecek .zip'i web-ext-artifacts/ içine üretir
+cd tools/harness
+npm install
+
+node run.js --zap 45 --minutes 30 --headless   # hop between popular channels (pre-roll)
+node run.js --top 4 --minutes 90 --headless    # watch the top 4 channels for mid-rolls
+node run.js --zap 45 --minutes 30 --noext      # same run without the extension
 ```
 
-## Proxy (deneysel — yayında değil)
+Useful flags: `--pool N` (expand the channel pool), `--prewarm SECONDS`, `--hq` (use higher quality; test browsers default to 160p to save bandwidth), `--settings '{"enabled":false}'` (test the disabled state). Output goes to `tools/harness/out/`, which is ignored by git; temporary profiles stay in `tools/harness/tmp/`.
 
-> **Not:** Bu bölümdeki proxy desteği yayınlanan eklentide **yoktur**. Kaynak kod `tools/disabled/proxy.js` altında arşiv olarak durur; `manifest.json` içinde proxy izni, popup'ta Proxy arayüzü veya "Test et" düğmesi bulunmaz. Aşağıdaki notlar ileride yeniden ele alınmak üzere saklanmaktadır.
+## Experimental proxy (not shipped)
 
-Twitch her yeni oturuma açılış reklamı veriyor ve bu sırada hiçbir yedek akış reklamsız gelmiyor (Aralık 2026 testleri). Açılışta yayını görmenin tek yolu Twitch'in reklam göstermediği bir ülkedeki proxy.
+An experimental proxy module is kept in [`tools/disabled/proxy.js`](tools/disabled/proxy.js) for future work. It is **not part of the published extension**: it is not in `manifest.json`, has no popup UI and is not loaded at runtime. The AMO build never uses a proxy or a third-party server.
 
-**Kapsam (varsayılan: sadece yedek akış):** Proxy'den yalnızca eklentinin kendi yedek akış istekleri geçer. Sayfanın oturumu doğrudan ve tam kalitede kalır. Reklam arasında yedek akış proxy'nin ülkesinden reklamsız alınır, sonra yayın ana akışa döner. Bu modda proxy'den kullanıcının Twitch oturum bilgisi de geçmez. İstenirse "tüm oturum" moduna alınabilir.
+The idea was to reach Twitch through a country where pre-roll ads are not served, because pre-roll ads are bound to the viewer's IP. It remains disabled until it can be offered without asking users to trust an extra server.
 
-**Ne proxy'den geçer:** sadece `gql.twitch.tv` (oynatma jetonu), `usher.ttvnw.net` (master playlist) ve medya playlist'leri. Video segmentleri doğrudan gelir, proxy'den saniyede birkaç KB geçer. Reklam kararı büyük ihtimalle jeton istenirken IP'ye göre veriliyor: jetonun içinde `show_ads` ve `user_ip` alanları var.
+## Support
 
-**Test:** Modülün birim testleri `node --test tools/disabled/proxy.test.js` ile çalıştırılabilir. Yayınlanan eklentide proxy arayüzü bulunmaz.
+Ad Skipper for Twitch is free and has no ads or paid features. If it saves you some ad breaks, you can support development at [patreon.com/AdSkipper](https://www.patreon.com/AdSkipper) or with the crypto addresses shown in the popup.
 
-**Reklamsız olduğu bildirilen ülkeler** ([TTV LOL PRO wiki](https://wiki.cdn-perfprod.com/guides/proxy/host-your-own-proxy), "son 12 ayda reklam kaydı yok"; kesin değil, zamanla değişir):
-- **Reklamsız:** Rusya (720p sınırı), Güney Kore (720p sınırı), Arnavutluk, Moldova, Belarus, Romanya, Letonya, Litvanya, Estonya, Bulgaristan, Slovenya, İzlanda, Portekiz, Hırvatistan, Kuzey Makedonya, Gürcistan, Ermenistan, Kazakistan, Seyşeller
-- **Kısmen reklamsız:** Ukrayna, Slovakya, Lüksemburg, BAE, Sırbistan, Polonya, Mısır, İsrail
-- **Reklamlı olduğu bilinen:** Türkiye, Fransa, Almanya, ABD
+Bug reports are welcome — open an issue with the output of **Advanced → Copy logs**. Please do not paste personal information.
 
-Avrupa'da yaygın VPS sağlayıcıları olan ülkeler (Romanya, Bulgaristan, Litvanya, Letonya, Estonya, Portekiz, Slovenya) en kolay seçenek.
+## License
 
-### Kendi proxy'ni kurmak (squid, Ubuntu/Debian VPS)
+**All rights reserved.** The source is published so users and reviewers can inspect what the extension does. It is not open source under an OSI license, and redistribution or republishing requires permission. Please open an issue before sending a pull request.
 
-Sunucunun **IPv4** adresi olmalı (Twitch IPv6 desteklemiyor).
+---
 
-```sh
-sudo apt install -y squid apache2-utils
-sudo htpasswd -c /etc/squid/passwd kullanici     # şifre sorar
-```
-
-`/etc/squid/squid.conf` dosyasının içeriğini şununla değiştir:
-
-```
-http_port 38129
-auth_param basic program /usr/lib/squid/basic_ncsa_auth /etc/squid/passwd
-auth_param basic realm proxy
-acl auth proxy_auth REQUIRED
-acl twitch dstdomain usher.ttvnw.net gql.twitch.tv .playlist.ttvnw.net .playlist.live-video.net
-acl twitch dstdom_regex ^video-weaver\..*\.hls\.ttvnw\.net$
-acl SSL_ports port 443
-acl CONNECT method CONNECT
-http_access deny CONNECT !SSL_ports
-http_access allow auth twitch
-http_access deny all
-via off
-forwarded_for delete
-access_log none
-```
-
-```sh
-sudo systemctl restart squid
-sudo ufw allow 38129/tcp   # güvenlik duvarı varsa
-```
-
-Eklentide proxy satırı: `kullanici:sifre@SUNUCU_IP:38129`. Port numarası örnektir; rastgele bir port seç. Proxy sadece Twitch adreslerine izin verir ve şifre ister, yani başkaları kullanamaz.
-
-## Bilinen sınırlar (Aralık 2026)
-
-- **Açılış reklamı (preroll):** Twitch reklam bloğunu izleyiciye (IP'ye) bağlıyor. Blok sürerken açılan her yedek oturum aynı reklamı alıyor. Bu yüzden açılış reklamında yayın genelde ilk ~30–35 sn görünmez. Eklenti reklamı sessize alıp perdeyle örter, ilk temiz kaynakta yayına geçer. Testlerde eklentisiz kanal açılışlarının ~%21'inde preroll geldi. Tamamen önlemenin bilinen tek yolu reklamsız bir ülkeden proxy (yukarıdaki deneysel bölüm; yayında değil).
-- Yayın açıldıktan hemen sonra (hazır oturumlar açılmadan) gelen reklam da preroll gibi davranır.
-- **Gecikmeli reklam:** Kanal açıldıktan birkaç sn sonra başlayan reklamlar da önceden açılmış oturumlara denk gelir; perde ~30 sn kadar görünür.
-- **Test sonuçları (v0.7.7, tarihsel kayıt — otomatik düzenek, ~60 kanal açılışı):** 20 reklam yakalandı; 13'ü anında atlandı (reklam yok, perde yok), 7'si 6–84 sn perdeyle örtüldükten sonra reklamsız akışa geçildi, 0 reklam örtülmeden gösterildi. Güncel düzenek çıktıları `tools/harness/out/` altına yazılır (depoda saklanmaz).
-- Yedek akış bazı türlerde sadece 360p verir; reklam süresince kalite düşebilir.
-- Akışlar arası geçişte kısa bir takılma olabilir.
+<p align="center">
+  <sub>Not affiliated with Twitch. Twitch is a trademark of Twitch Interactive, Inc.</sub>
+</p>
