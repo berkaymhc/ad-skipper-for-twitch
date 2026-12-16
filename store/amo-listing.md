@@ -82,7 +82,7 @@ Support: the extension stays free. If you find it useful, you can support develo
 twitch, ad blocker, ad skipper, adblock, ads, stream, reklam engelleyici, twitch reklam, streaming, video
 
 ## Notes to reviewer
-License: All Rights Reserved
+License: MIT License
 
 Manifest V2, Firefox desktop + Android, v0.8.3. Source is readable (not minified or obfuscated); no build step is required. The extension collects no data (manifest declares data_collection_permissions: none) and has no remote server of its own; it only contacts Twitch (gql.twitch.tv for playback access tokens; usher.ttvnw.net and Twitch video CDNs for playlists).
 

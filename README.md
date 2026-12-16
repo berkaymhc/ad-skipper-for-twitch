@@ -14,10 +14,13 @@
   <img src="https://img.shields.io/badge/Firefox-115%2B-FF7139?logo=firefoxbrowser&logoColor=white" alt="Firefox 115+">
   <img src="https://img.shields.io/badge/Firefox%20Android-120%2B-FF7139?logo=firefoxbrowser&logoColor=white" alt="Firefox Android 120+">
   <img src="https://img.shields.io/badge/data%20collection-none-2ea44f" alt="No data collection">
+  <img src="https://img.shields.io/badge/license-MIT-2ea44f" alt="MIT License">
 </p>
 
 <p align="center">
   <a href="https://addons.mozilla.org/addon/ad-skipper-for-twitch/"><strong>Install from Firefox Add-ons →</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/berkaymhc/ad-skipper-for-twitch/releases/tag/v0.8.3">Demo videos</a>
   &nbsp;·&nbsp;
   <a href="https://github.com/berkaymhc/ad-skipper-for-twitch/issues">Report a bug</a>
 </p>
@@ -58,6 +61,21 @@ All Twitch-specific tunables — ad markers, player-type lists, timings and limi
 | No clean backup: muted ad behind a curtain | Private by design |
 | --- | --- |
 | <img src="docs/images/curtain.png" width="100%" alt="Curtain fallback: the ad is muted and covered while the stream is unavailable"> | <img src="docs/images/privacy.png" width="100%" alt="Privacy: free, no tracking, no data collection, no account, no proxy, Firefox desktop and Android"> |
+
+## Demo videos
+
+Short clips recorded from a real Twitch session, with music. Every video is on the [v0.8.3 release page](https://github.com/berkaymhc/ad-skipper-for-twitch/releases/tag/v0.8.3).
+
+| Video | Length | Downloads |
+| --- | ---: | --- |
+| Same-stream test: backup stream | 27 s | [16:9 EN](https://github.com/berkaymhc/ad-skipper-for-twitch/releases/download/v0.8.3/05_same_stream_backup_en_16x9.mp4) · [16:9 TR](https://github.com/berkaymhc/ad-skipper-for-twitch/releases/download/v0.8.3/05_same_stream_backup_tr_16x9.mp4) · [9:16 EN](https://github.com/berkaymhc/ad-skipper-for-twitch/releases/download/v0.8.3/05_same_stream_backup_en_9x16.mp4) · [9:16 TR](https://github.com/berkaymhc/ad-skipper-for-twitch/releases/download/v0.8.3/05_same_stream_backup_tr_9x16.mp4) |
+| Same-stream test: curtain fallback | 51 s | [16:9 EN](https://github.com/berkaymhc/ad-skipper-for-twitch/releases/download/v0.8.3/06_same_stream_curtain_en_16x9.mp4) · [16:9 TR](https://github.com/berkaymhc/ad-skipper-for-twitch/releases/download/v0.8.3/06_same_stream_curtain_tr_16x9.mp4) · [9:16 EN](https://github.com/berkaymhc/ad-skipper-for-twitch/releases/download/v0.8.3/06_same_stream_curtain_en_9x16.mp4) · [9:16 TR](https://github.com/berkaymhc/ad-skipper-for-twitch/releases/download/v0.8.3/06_same_stream_curtain_tr_9x16.mp4) |
+| How it works | 30 s | [9:16 EN](https://github.com/berkaymhc/ad-skipper-for-twitch/releases/download/v0.8.3/04_how_it_works_en.mp4) · [9:16 TR](https://github.com/berkaymhc/ad-skipper-for-twitch/releases/download/v0.8.3/04_how_it_works_tr.mp4) |
+| Short clip: backup stream | 12 s | [9:16 EN](https://github.com/berkaymhc/ad-skipper-for-twitch/releases/download/v0.8.3/01_backup_stream_en.mp4) · [9:16 TR](https://github.com/berkaymhc/ad-skipper-for-twitch/releases/download/v0.8.3/01_backup_stream_tr.mp4) |
+| Short clip: curtain mode | 12 s | [9:16 EN](https://github.com/berkaymhc/ad-skipper-for-twitch/releases/download/v0.8.3/02_curtain_mode_en.mp4) · [9:16 TR](https://github.com/berkaymhc/ad-skipper-for-twitch/releases/download/v0.8.3/02_curtain_mode_tr.mp4) |
+| Short clip: field test | 12 s | [9:16 EN](https://github.com/berkaymhc/ad-skipper-for-twitch/releases/download/v0.8.3/03_field_test_en.mp4) · [9:16 TR](https://github.com/berkaymhc/ad-skipper-for-twitch/releases/download/v0.8.3/03_field_test_tr.mp4) |
+
+*Demo music: "Infected Mushroom Vibes" by Alejandro Magaña (A. M.) via Mixkit (Mixkit Stock Music Free License).*
 
 ## Field test
 
@@ -176,7 +194,7 @@ Bug reports are welcome — open an issue with the output of **Advanced → Copy
 
 ## License
 
-**All rights reserved.** The source is published so users and reviewers can inspect what the extension does. It is not open source under an OSI license, and redistribution or republishing requires permission. Please open an issue before sending a pull request.
+[MIT](LICENSE) © 2026 Berkay Muhcu. You are free to use, modify and redistribute the code, including commercially, provided the copyright notice and license text are kept.
 
 ---
 
