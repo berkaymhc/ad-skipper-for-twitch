@@ -1,0 +1,46 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <strong data-i18n="extensionName"></strong>
+    <span id="version"></span>
+  </header>
+
+  <section id="status" class="status idle" data-i18n="popupLoading"></section>
+
+  <label class="row"><input type="checkbox" id="enabled"> <span data-i18n="optEnabled"></span></label>
+  <label class="row"><input type="checkbox" id="showBanner"> <span data-i18n="optShowBanner"></span></label>
+  <label class="row"><input type="checkbox" id="prewarmHover"> <span data-i18n="optPrewarmHover"></span></label>
+
+  <details id="advanced">
+    <summary data-i18n="advanced"></summary>
+    <label class="row"><input type="checkbox" id="debug"> <span data-i18n="optDebug"></span></label>
+
+    <dl id="stats"></dl>
+
+    <button id="diagnose" class="wide" data-i18n="btnDiagnose"></button>
+    <pre id="diagResult"></pre>
+
+    <div class="buttons">
+      <button id="copyLogs" data-i18n="btnCopyLogs"></button>
+      <button id="clearLogs" class="secondary" data-i18n="btnClearLogs"></button>
+    </div>
+  </details>
+  <section class="support">
+    <div class="support-title" data-i18n="supportTitle"></div>
+    <a id="patreon" class="patreon-btn" href="https://www.patreon.com/AdSkipper" target="_blank" rel="noopener noreferrer" data-i18n="supportPatreon"></a>
+    <div class="crypto-grid">
+      <button class="crypto-btn" data-coin="ETH">ETH</button>
+      <button class="crypto-btn" data-coin="SOL">SOL</button>
+      <button class="crypto-btn" data-coin="TRX">TRX</button>
+    </div>
+    <div class="hint" data-i18n="supportHint"></div>
+  </section>
+  <p id="msg"></p>
+  <script src="popup.js"></script>
+</body>
+</html>

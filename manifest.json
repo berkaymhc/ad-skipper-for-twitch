@@ -1,0 +1,51 @@
+{
+  "manifest_version": 2,
+  "name": "__MSG_extensionName__",
+  "version": "0.8.3",
+  "description": "__MSG_extensionDescription__",
+  "default_locale": "en",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "ttv-kesintisiz@ttv-kesintisiz",
+      "strict_min_version": "115.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    },
+    "gecko_android": {
+      "strict_min_version": "120.0"
+    }
+  },
+  "icons": {
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg"
+  },
+  "permissions": [
+    "webRequest",
+    "webRequestBlocking",
+    "storage",
+    "clipboardWrite",
+    "https://*.twitch.tv/*",
+    "https://*.ttvnw.net/*",
+    "https://*.live-video.net/*",
+    "https://*.amazon-adsystem.com/*",
+    "https://*.media-amazon.com/*"
+  ],
+  "background": {
+    "scripts": ["src/config.js", "src/m3u8.js", "src/splice.js", "src/score.js", "src/twitch.js", "src/background.js"],
+    "persistent": true
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.twitch.tv/*", "https://player.twitch.tv/*"],
+      "js": ["src/content.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "browser_action": {
+    "default_title": "__MSG_extensionName__",
+    "default_popup": "popup/popup.html",
+    "default_icon": "icons/icon.svg"
+  }
+}

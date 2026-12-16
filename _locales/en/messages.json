@@ -1,0 +1,87 @@
+{
+  "supportTitle": { "message": "Support the developer" },
+  "supportPatreon": { "message": "♥ Support on Patreon" },
+  "supportHint": { "message": "This extension is free and ad-free. If you like it, you can support it on Patreon or with crypto; the crypto buttons copy the wallet address." },
+  "supportCopyTitle": { "message": "Copy $COIN$ address", "placeholders": { "coin": { "content": "$1", "example": "ETH" } } },
+  "supportCopied": { "message": "COPIED" },
+  "extensionName": {
+    "message": "Ad Skipper for Twitch",
+    "description": "Extension name. Defined only in the default locale (en) so it is changed in a single place; other locales fall back to it."
+  },
+  "extensionDescription": {
+    "message": "Keeps Twitch streams playing through ad breaks by switching to an ad-free backup stream; otherwise mutes and covers the ad."
+  },
+
+  "popupLoading": { "message": "Loading status…" },
+  "optEnabled": { "message": "Enabled" },
+  "optShowBanner": { "message": "Show status label on player" },
+  "optPrewarmHover": { "message": "Pre-open backup when hovering a channel link" },
+  "advanced": { "message": "Advanced" },
+  "optDebug": { "message": "Verbose logging (for testing)" },
+  "btnDiagnose": { "message": "Test backup streams" },
+  "btnDiagnoseRunning": { "message": "Testing…" },
+  "btnCopyLogs": { "message": "Copy logs" },
+  "btnClearLogs": { "message": "Clear" },
+  "btnClearConfirm": { "message": "Are you sure?" },
+  "msgClearConfirm": { "message": "Click again within 3 seconds to delete." },
+  "msgLogsCleared": { "message": "Logs cleared." },
+  "msgLogsCopied": {
+    "message": "Copied $COUNT$ lines.",
+    "placeholders": { "count": { "content": "$1", "example": "120" } }
+  },
+
+  "statusStaleBackground": { "message": "The background script is running an old version. Reload the extension with \"Reload\" on the about:debugging page." },
+  "statusOff": { "message": "Off" },
+  "statusNoStream": { "message": "No Twitch stream detected in this tab." },
+  "statusBackup": {
+    "message": "Ad break: stream is playing from a backup stream ($QUALITY$, $SOURCE$)",
+    "placeholders": {
+      "quality": { "content": "$1", "example": "720p60" },
+      "source": { "content": "$2", "example": "embed" }
+    }
+  },
+  "statusHide": { "message": "Ad break: no ad-free stream found, the ad is muted and covered." },
+  "statusWatching": {
+    "message": "Watching: $CHANNEL$",
+    "placeholders": { "channel": { "content": "$1", "example": "somechannel" } }
+  },
+  "statusWatchingLastAd": {
+    "message": "Watching: $CHANNEL$ · last ad break lasted $SECONDS$ s",
+    "placeholders": {
+      "channel": { "content": "$1", "example": "somechannel" },
+      "seconds": { "content": "$2", "example": "30" }
+    }
+  },
+
+  "statAdBreaks": { "message": "Ad breaks caught" },
+  "statBackupPolls": { "message": "Refreshes on backup stream" },
+  "statHidePolls": { "message": "Refreshes covered" },
+  "statMafSeen": { "message": "Out-of-stream ad signals" },
+  "statCsaiBlocked": { "message": "Ad requests blocked" },
+  "statPlaylistsSeen": { "message": "Playlists processed" },
+
+  "diagNoResponse": { "message": "The background script did not respond. Reload the extension with \"Reload\" on the about:debugging page." },
+  "diagNoStream": { "message": "No stream detected in this tab. Open a stream and reload the page." },
+  "diagError": {
+    "message": "Error: $ERROR$",
+    "placeholders": { "error": { "content": "$1" } }
+  },
+
+  "curtainTitle": { "message": "🛡️ Ad break" },
+  "curtainBackupFound": { "message": "Ad-free stream found, the stream will be back shortly…" },
+  "curtainCountdown": {
+    "message": "No ad-free stream found. The ad is playing silently in the background; the stream will be back in about $SECONDS$ s.",
+    "placeholders": { "seconds": { "content": "$1", "example": "25" } }
+  },
+  "curtainAlmostDone": { "message": "The ad is almost over, the stream will be back shortly…" },
+  "curtainNoEstimate": { "message": "No ad-free stream found. The ad is playing silently in the background; the stream will be back when it ends." },
+
+  "bannerBackup": {
+    "message": "🛡️ Skipping ad · stream continues from a backup stream ($QUALITY$)",
+    "placeholders": { "quality": { "content": "$1", "example": "720p60" } }
+  },
+  "bannerEnded": {
+    "message": "✓ Ad break over ($SECONDS$ s)",
+    "placeholders": { "seconds": { "content": "$1", "example": "30" } }
+  }
+}

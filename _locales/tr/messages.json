@@ -1,0 +1,84 @@
+{
+  "extensionName": { "message": "Ad Skipper for Twitch" },
+  "supportTitle": { "message": "Geliştiriciye destek" },
+  "supportPatreon": { "message": "♥ Patreon'da destek ol" },
+  "supportHint": { "message": "Eklenti ücretsiz ve reklamsız. Beğendiysen Patreon ya da kripto ile destek olabilirsin; kripto düğmeleri cüzdan adresini kopyalar." },
+  "supportCopyTitle": { "message": "$COIN$ adresini kopyala", "placeholders": { "coin": { "content": "$1", "example": "ETH" } } },
+  "supportCopied": { "message": "KOPYALANDI" },
+  "extensionDescription": {
+    "message": "Twitch reklam arasında yayını reklamsız bir yedek akıştan kesintisiz oynatır; yedek yoksa reklamı sessize alıp örter."
+  },
+
+  "popupLoading": { "message": "Durum yükleniyor…" },
+  "optEnabled": { "message": "Etkin" },
+  "optShowBanner": { "message": "Oynatıcıda durum etiketi göster" },
+  "optPrewarmHover": { "message": "Kanal bağlantısının üzerine gelince yedeği önceden aç" },
+  "advanced": { "message": "Gelişmiş" },
+  "optDebug": { "message": "Ayrıntılı log (test için)" },
+  "btnDiagnose": { "message": "Yedek akışları test et" },
+  "btnDiagnoseRunning": { "message": "Test ediliyor…" },
+  "btnCopyLogs": { "message": "Logları kopyala" },
+  "btnClearLogs": { "message": "Temizle" },
+  "btnClearConfirm": { "message": "Emin misin?" },
+  "msgClearConfirm": { "message": "Silmek için 3 saniye içinde tekrar bas." },
+  "msgLogsCleared": { "message": "Loglar temizlendi." },
+  "msgLogsCopied": {
+    "message": "$COUNT$ satır kopyalandı.",
+    "placeholders": { "count": { "content": "$1", "example": "120" } }
+  },
+
+  "statusStaleBackground": { "message": "Arka plan eski sürümde çalışıyor. about:debugging sayfasında eklentiyi \"Yeniden Yükle\" ile yenile." },
+  "statusOff": { "message": "Kapalı" },
+  "statusNoStream": { "message": "Bu sekmede Twitch yayını algılanmadı." },
+  "statusBackup": {
+    "message": "Reklam arası: yayın yedek akıştan oynuyor ($QUALITY$, $SOURCE$)",
+    "placeholders": {
+      "quality": { "content": "$1", "example": "720p60" },
+      "source": { "content": "$2", "example": "embed" }
+    }
+  },
+  "statusHide": { "message": "Reklam arası: reklamsız akış bulunamadı, reklam sessize alınıp örtülüyor." },
+  "statusWatching": {
+    "message": "İzleniyor: $CHANNEL$",
+    "placeholders": { "channel": { "content": "$1", "example": "kanal" } }
+  },
+  "statusWatchingLastAd": {
+    "message": "İzleniyor: $CHANNEL$ · son reklam $SECONDS$ sn sürdü",
+    "placeholders": {
+      "channel": { "content": "$1", "example": "kanal" },
+      "seconds": { "content": "$2", "example": "30" }
+    }
+  },
+
+  "statAdBreaks": { "message": "Yakalanan reklam arası" },
+  "statBackupPolls": { "message": "Yedek akışla geçen yenileme" },
+  "statHidePolls": { "message": "Örtülerek geçen yenileme" },
+  "statMafSeen": { "message": "Akış dışı reklam sinyali" },
+  "statCsaiBlocked": { "message": "Engellenen reklam isteği" },
+  "statPlaylistsSeen": { "message": "İşlenen playlist" },
+
+  "diagNoResponse": { "message": "Arka plan yanıt vermedi. Eklentiyi about:debugging sayfasında \"Yeniden Yükle\" ile yenile." },
+  "diagNoStream": { "message": "Bu sekmede yayın algılanmadı. Yayını açıp sayfayı yenile." },
+  "diagError": {
+    "message": "Hata: $ERROR$",
+    "placeholders": { "error": { "content": "$1" } }
+  },
+
+  "curtainTitle": { "message": "🛡️ Reklam arası" },
+  "curtainBackupFound": { "message": "Reklamsız akış bulundu, yayın birazdan dönüyor…" },
+  "curtainCountdown": {
+    "message": "Reklamsız akış bulunamadı. Reklam sessizce arkada oynuyor, yayın yaklaşık $SECONDS$ sn içinde dönecek.",
+    "placeholders": { "seconds": { "content": "$1", "example": "25" } }
+  },
+  "curtainAlmostDone": { "message": "Reklam bitmek üzere, yayın birazdan dönecek…" },
+  "curtainNoEstimate": { "message": "Reklamsız akış bulunamadı. Reklam sessizce arkada oynuyor, bitince yayın dönecek." },
+
+  "bannerBackup": {
+    "message": "🛡️ Reklam atlanıyor · yayın yedek akıştan devam ediyor ($QUALITY$)",
+    "placeholders": { "quality": { "content": "$1", "example": "720p60" } }
+  },
+  "bannerEnded": {
+    "message": "✓ Reklam arası bitti ($SECONDS$ sn)",
+    "placeholders": { "seconds": { "content": "$1", "example": "30" } }
+  }
+}

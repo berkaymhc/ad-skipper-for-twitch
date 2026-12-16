@@ -1,0 +1,15 @@
+# Bağımlılıklar
+node_modules/
+
+# Otomatik test düzeneği çıktıları, geçici profiller ve indirilen sürücü
+tools/harness/out/
+tools/harness/tmp/
+tools/harness/bin/
+
+# Eski/ikincil build klasörü (tek kaynak: web-ext-artifacts/)
+dist/
+
+# Paket / işletim sistemi artıkları
+*.xpi
+.DS_Store
+Thumbs.db

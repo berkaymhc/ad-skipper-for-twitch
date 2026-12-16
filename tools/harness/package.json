@@ -1,0 +1,8 @@
+{
+  "name": "ttv-harness",
+  "private": true,
+  "description": "Otomatik test düzeneği: eklenti yüklü Firefox'ta Twitch açıp reklamları kaydeder",
+  "dependencies": {
+    "selenium-webdriver": "^4.51.0"
+  }
+}

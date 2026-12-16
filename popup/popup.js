@@ -1,0 +1,172 @@
+(async function () {
+  const $ = (id) => document.getElementById(id);
+  const t = (key, subs) => browser.i18n.getMessage(key, subs) || key;
+
+  // Statik metinler: data-i18n="anahtar" -> textContent
+  document.documentElement.lang = browser.i18n.getUILanguage();
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+
+  const SETTING_KEYS = ['enabled', 'showBanner', 'prewarmHover', 'debug'];
+
+  const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+  const tabId = tab ? tab.id : -1;
+
+  async function refresh() {
+    try {
+      const s = await browser.runtime.sendMessage({ type: 'getStatus', tabId });
+      const manifestVersion = browser.runtime.getManifest().version;
+      if (!s || s.version !== manifestVersion) {
+        $('status').className = 'status idle';
+        $('status').textContent = t('statusStaleBackground');
+        return;
+      }
+      $('version').textContent = 'v' + s.version;
+      for (const k of SETTING_KEYS) $(k).checked = !!s.settings[k];
+      $('diagnose').hidden = !s.settings.debug; // teşhis çok sayıda istek atar: yalnızca hata ayıklamada
+
+      const st = s.tabStatus;
+      const box = $('status');
+      box.className = 'status ' + (st ? st.state : 'idle');
+      if (!s.settings.enabled) box.textContent = t('statusOff');
+      else if (!st) box.textContent = t('statusNoStream');
+      else if (st.state === 'backup') box.textContent = t('statusBackup', [String(st.quality), String(st.source)]);
+      else if (st.state === 'hide') box.textContent = t('statusHide');
+      else box.textContent = st.endedAfter
+        ? t('statusWatchingLastAd', [String(st.channel), String(st.endedAfter)])
+        : t('statusWatching', [String(st.channel)]);
+
+      const labels = {
+        adBreaks: 'statAdBreaks',
+        backupPolls: 'statBackupPolls',
+        hidePolls: 'statHidePolls',
+        mafSeen: 'statMafSeen',
+        csaiBlocked: 'statCsaiBlocked',
+        playlistsSeen: 'statPlaylistsSeen',
+      };
+      $('stats').textContent = '';
+      for (const [k, labelKey] of Object.entries(labels)) {
+        const dt = document.createElement('dt');
+        dt.textContent = t(labelKey);
+        const dd = document.createElement('dd');
+        dd.textContent = s.stats[k];
+        $('stats').append(dt, dd);
+      }
+    } catch (e) {
+      $('status').className = 'status idle';
+      $('status').textContent = t('diagNoResponse');
+    }
+  }
+
+  for (const k of SETTING_KEYS) {
+    $(k).addEventListener('change', async (e) => {
+      try {
+        await browser.storage.local.set({ [k]: e.target.checked });
+        refresh();
+      } catch (err) {
+        $('msg').textContent = String(err && err.message ? err.message : err);
+      }
+    });
+  }
+
+  $('copyLogs').addEventListener('click', async () => {
+    try {
+      const r = await browser.runtime.sendMessage({ type: 'getLogs' });
+      if (!r || !Array.isArray(r.logs)) {
+        $('msg').textContent = t('diagNoResponse');
+        return;
+      }
+      const lines = [
+        t('extensionName') + ' v' + r.version,
+        r.ua,
+        'İstatistik: ' + JSON.stringify(r.stats),
+        '',
+        ...r.logs.map((l) => l.t + ' [' + l.level + '] ' + l.msg + (l.data !== undefined ? ' ' + (typeof l.data === 'string' ? l.data : JSON.stringify(l.data)) : '')),
+      ];
+      await navigator.clipboard.writeText(lines.join('\n'));
+      $('msg').textContent = t('msgLogsCopied', [String(r.logs.length)]);
+    } catch (e) {
+      $('msg').textContent = t('diagError', [String(e && e.message ? e.message : e)]);
+    }
+  });
+
+  $('diagnose').addEventListener('click', async () => {
+    const btn = $('diagnose');
+    const out = $('diagResult');
+    btn.disabled = true;
+    btn.textContent = t('btnDiagnoseRunning');
+    out.textContent = '';
+    try {
+      const r = await browser.runtime.sendMessage({ type: 'diagnose', tabId });
+      if (!r) {
+        out.textContent = t('diagNoResponse');
+      } else if (r.error) {
+        out.textContent = r.code === 'noStream' ? t('diagNoStream') : r.error;
+      } else {
+        for (const res of r.results) {
+          const line = document.createElement('div');
+          line.className = !res.ok ? 'err' : res.ads ? 'bad' : 'ok';
+          line.textContent = (!res.ok ? '⚠ ' : res.ads ? '✗ ' : '✓ ') + res.text;
+          out.append(line);
+        }
+      }
+    } catch (e) {
+      out.textContent = t('diagError', [String(e)]);
+    }
+    btn.disabled = false;
+    btn.textContent = t('btnDiagnose');
+  });
+
+  // Yanlışlıkla silmeyi önlemek için iki tıklama gerekir.
+  let clearArmedUntil = 0;
+  let clearResetTimer = null;
+  $('clearLogs').addEventListener('click', async () => {
+    if (Date.now() > clearArmedUntil) {
+      clearArmedUntil = Date.now() + 3000;
+      $('clearLogs').textContent = t('btnClearConfirm');
+      $('msg').textContent = t('msgClearConfirm');
+      clearTimeout(clearResetTimer);
+      clearResetTimer = setTimeout(() => {
+        $('clearLogs').textContent = t('btnClearLogs');
+        $('msg').textContent = '';
+      }, 3000);
+      return;
+    }
+    clearArmedUntil = 0;
+    clearTimeout(clearResetTimer);
+    try {
+      await browser.runtime.sendMessage({ type: 'clearLogs' });
+      $('clearLogs').textContent = t('btnClearLogs');
+      $('msg').textContent = t('msgLogsCleared');
+    } catch (e) {
+      $('clearLogs').textContent = t('btnClearLogs');
+      $('msg').textContent = t('diagError', [String(e && e.message ? e.message : e)]);
+    }
+  });
+
+  refresh();
+  setInterval(refresh, 1500);
+
+  // Geliştiriciye destek: kripto cüzdan adresini panoya kopyala
+  const WALLETS = {
+    ETH: '0x6202478693C1D842A6e5E6d2c01Ab985d12Fc91B',
+    SOL: 'tFpP7tZUt6zb7YZPpQ11kXNmsc5YzpMXmahGMvCHhqS',
+    TRX: 'TJJQLZ3k8eu8VPZUhnTjDqB7Qer4AqxH6A',
+  };
+  for (const btn of document.querySelectorAll('.crypto-btn')) {
+    const coin = btn.dataset.coin;
+    btn.title = t('supportCopyTitle', [coin]);
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(WALLETS[coin]);
+        btn.classList.add('copied');
+        btn.textContent = t('supportCopied');
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.textContent = coin;
+        }, 1800);
+      } catch (e) {
+        $('msg').textContent = WALLETS[coin];
+      }
+    });
+  }
+})();
