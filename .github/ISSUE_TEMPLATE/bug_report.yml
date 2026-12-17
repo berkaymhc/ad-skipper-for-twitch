@@ -1,0 +1,63 @@
+name: Bug report
+description: Something is not working, or an ad was visible during an ad break.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a problem. Please skim the logs before posting — they can include channel names and timestamps, but no account data or passwords.
+  - type: input
+    id: version
+    attributes:
+      label: Add-on version
+      description: Shown in the top right of the popup (e.g. v0.8.3).
+      placeholder: "0.8.3"
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Firefox version and operating system
+      placeholder: "Firefox 162 on Windows 11 / Firefox for Android 120"
+    validations:
+      required: true
+  - type: input
+    id: channel
+    attributes:
+      label: Channel and time
+      description: Channel name or URL, and the approximate time including timezone.
+      placeholder: "channel_name — 2026-12-17 21:15 UTC+3"
+  - type: dropdown
+    id: issue
+    attributes:
+      label: What happened?
+      options:
+        - An ad was visible / the stream kept playing the ad
+        - The curtain stayed up or did not disappear
+        - The stream froze, black-screened or did not resume
+        - The popup or status label showed a wrong state
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened, and what did you expect?
+      description: Steps to reproduce, what the popup/status label showed, and whether other Twitch ad blockers were enabled.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs (popup → Advanced → Copy logs)
+      description: Optional but very helpful. "Verbose logging (for testing)" makes the log more detailed. Skim it before posting.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I disabled other Twitch ad blockers (uBlock filters, TTV LOL, VAFT, Purple, etc.) and reloaded the channel.
+        - label: I am using the latest version of Ad Skipper for Twitch.
+        - label: I understand this extension is not affiliated with Twitch.
+          required: true

@@ -30,6 +30,9 @@ Bilinen sınırlar:
 
 Arayüz İngilizce ve Türkçe olarak sunulur.
 
+Açık kaynak (MIT lisansı): https://github.com/berkaymhc/ad-skipper-for-twitch
+Demo videoları: https://github.com/berkaymhc/ad-skipper-for-twitch/releases/tag/v0.8.3
+
 Gizlilik: Veri toplamaz, analiz veya takip yok, geliştiriciye hiçbir şey gönderilmez. Ayarlar ve loglar yalnızca tarayıcınızda yerel olarak saklanır. Tamamen ücretsizdir ve reklam içermez.
 
 Destek: Eklenti ücretsiz kalacak. Beğendiyseniz https://www.patreon.com/AdSkipper adresinden ya da eklenti penceresindeki kripto adresleriyle destek olabilirsiniz.
@@ -70,6 +73,9 @@ Known limits:
 
 The interface is available in English and Turkish.
 
+Open source (MIT license): https://github.com/berkaymhc/ad-skipper-for-twitch
+Demo videos: https://github.com/berkaymhc/ad-skipper-for-twitch/releases/tag/v0.8.3
+
 Privacy: no data collection, no analytics, no tracking, nothing is sent to the developer. Settings and logs stay in your browser's local storage. Completely free, no ads, no paid features.
 
 Support: the extension stays free. If you find it useful, you can support development at https://www.patreon.com/AdSkipper or with the crypto addresses in the extension popup.
@@ -83,6 +89,7 @@ twitch, ad blocker, ad skipper, adblock, ads, stream, reklam engelleyici, twitch
 
 ## Notes to reviewer
 License: MIT License
+Source code: https://github.com/berkaymhc/ad-skipper-for-twitch
 
 Manifest V2, Firefox desktop + Android, v0.8.3. Source is readable (not minified or obfuscated); no build step is required. The extension collects no data (manifest declares data_collection_permissions: none) and has no remote server of its own; it only contacts Twitch (gql.twitch.tv for playback access tokens; usher.ttvnw.net and Twitch video CDNs for playlists).
 
