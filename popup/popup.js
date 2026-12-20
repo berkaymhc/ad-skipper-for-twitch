@@ -7,6 +7,7 @@
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
 
   const SETTING_KEYS = ['enabled', 'showBanner', 'prewarmHover', 'debug'];
+  let currentChannel = '';
 
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
   const tabId = tab ? tab.id : -1;
@@ -16,6 +17,8 @@
       const s = await browser.runtime.sendMessage({ type: 'getStatus', tabId });
       const manifestVersion = browser.runtime.getManifest().version;
       if (!s || s.version !== manifestVersion) {
+        currentChannel = '';
+        $('channelRow').hidden = true;
         $('status').className = 'status idle';
         $('status').textContent = t('statusStaleBackground');
         return;
@@ -29,11 +32,26 @@
       box.className = 'status ' + (st ? st.state : 'idle');
       if (!s.settings.enabled) box.textContent = t('statusOff');
       else if (!st) box.textContent = t('statusNoStream');
+      else if (st.state === 'whitelisted') box.textContent = t('statusWhitelisted', [String(st.channel)]);
       else if (st.state === 'backup') box.textContent = t('statusBackup', [String(st.quality), String(st.source)]);
       else if (st.state === 'hide') box.textContent = t('statusHide');
       else box.textContent = st.endedAfter
         ? t('statusWatchingLastAd', [String(st.channel), String(st.endedAfter)])
         : t('statusWatching', [String(st.channel)]);
+
+      const channelRow = $('channelRow');
+      if (s.settings.enabled && st && st.channel) {
+        currentChannel = String(st.channel).toLowerCase();
+        const disabledList = Array.isArray(s.settings.disabledChannels)
+          ? s.settings.disabledChannels.map((c) => String(c).toLowerCase())
+          : [];
+        $('channelDisabledLabel').textContent = t('optDisableChannel', [String(st.channel)]);
+        $('channelDisabled').checked = disabledList.includes(currentChannel);
+        channelRow.hidden = false;
+      } else {
+        currentChannel = '';
+        channelRow.hidden = true;
+      }
 
       const labels = {
         adBreaks: 'statAdBreaks',
@@ -52,6 +70,8 @@
         $('stats').append(dt, dd);
       }
     } catch (e) {
+      currentChannel = '';
+      $('channelRow').hidden = true;
       $('status').className = 'status idle';
       $('status').textContent = t('diagNoResponse');
     }
@@ -68,6 +88,23 @@
     });
   }
 
+  $('channelDisabled').addEventListener('change', async (e) => {
+    if (!currentChannel) return;
+    try {
+      const stored = await browser.storage.local.get({ disabledChannels: [] });
+      const set = new Set(
+        (Array.isArray(stored.disabledChannels) ? stored.disabledChannels : [])
+          .map((c) => String(c).toLowerCase())
+      );
+      if (e.target.checked) set.add(currentChannel);
+      else set.delete(currentChannel);
+      await browser.storage.local.set({ disabledChannels: Array.from(set) });
+      refresh();
+    } catch (err) {
+      $('msg').textContent = String(err && err.message ? err.message : err);
+    }
+  });
+
   $('copyLogs').addEventListener('click', async () => {
     try {
       const r = await browser.runtime.sendMessage({ type: 'getLogs' });
@@ -78,7 +115,7 @@
       const lines = [
         t('extensionName') + ' v' + r.version,
         r.ua,
-        'İstatistik: ' + JSON.stringify(r.stats),
+        t('logStatsLabel') + ': ' + JSON.stringify(r.stats),
         '',
         ...r.logs.map((l) => l.t + ' [' + l.level + '] ' + l.msg + (l.data !== undefined ? ' ' + (typeof l.data === 'string' ? l.data : JSON.stringify(l.data)) : '')),
       ];
@@ -154,7 +191,7 @@
   };
   for (const btn of document.querySelectorAll('.crypto-btn')) {
     const coin = btn.dataset.coin;
-    btn.title = t('supportCopyTitle', [coin]);
+    btn.title = t('supportCopyTitle', [coin + (btn.dataset.network ? ' (' + btn.dataset.network + ')' : '')]);
     btn.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(WALLETS[coin]);

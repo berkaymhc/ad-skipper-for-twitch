@@ -10,10 +10,31 @@
   const SC = globalThis.TTV_SCORE;
 
   // ---------- Ayarlar ----------
-  const settings = { enabled: true, showBanner: true, debug: false, mainSwap: false, tokenScrub: false, prewarmHover: true, prewarmGate: true }; // mainSwap/tokenScrub: deneysel, testlerde preroll'u azaltmadı
+  const settings = { enabled: true, showBanner: true, debug: false, mainSwap: false, tokenScrub: false, prewarmHover: true, prewarmGate: true, disabledChannels: [] }; // mainSwap/tokenScrub: deneysel, testlerde preroll'u azaltmadı
+  function isChannelDisabled(name) {
+    if (!settings.enabled) return true;
+    const chName = String(name || '').toLowerCase();
+    return Array.isArray(settings.disabledChannels) && settings.disabledChannels.some((c) => String(c).toLowerCase() === chName);
+  }
   browser.storage.local.get(settings).then((s) => Object.assign(settings, s));
   browser.storage.onChanged.addListener((changes) => {
+    const prevDisabled = new Set(Array.isArray(settings.disabledChannels) ? settings.disabledChannels.map((c) => String(c).toLowerCase()) : []);
     for (const k of Object.keys(changes)) settings[k] = changes[k].newValue;
+    if (changes.disabledChannels) {
+      const nextDisabled = new Set(Array.isArray(settings.disabledChannels) ? settings.disabledChannels.map((c) => String(c).toLowerCase()) : []);
+      for (const chName of nextDisabled) {
+        if (!prevDisabled.has(chName) && channels.has(chName)) stopWarm(channels.get(chName));
+      }
+      for (const [tabId, entry] of tabStatus) {
+        const chName = entry && entry.status && entry.status.channel;
+        if (!chName) continue;
+        if (settings.enabled && isChannelDisabled(chName)) {
+          notifyTab(tabId, { state: 'whitelisted', channel: chName });
+        } else if (entry.status.state === 'whitelisted' && !isChannelDisabled(chName)) {
+          notifyTab(tabId, { state: 'idle', channel: chName });
+        }
+      }
+    }
   });
 
   // ---------- Log ----------
@@ -35,16 +56,35 @@
     logsDirty = true;
     return origPush(...items);
   };
-  browser.storage.local.get({ savedLogs: [] }).then((r) => {
+  browser.storage.local.get({ savedLogs: [], savedStats: null }).then((r) => {
     if (Array.isArray(r.savedLogs) && r.savedLogs.length) {
       logs.unshift(...r.savedLogs.slice(-cfg.maxLogEntries), { t: new Date().toISOString(), level: 'info', msg: '──── önceki oturumdan kayıtlar yukarıda ────' });
       if (logs.length > cfg.maxLogEntries) logs.splice(0, logs.length - cfg.maxLogEntries);
     }
+    if (r.savedStats && typeof r.savedStats === 'object') {
+      for (const k of Object.keys(stats)) {
+        const v = r.savedStats[k];
+        if (typeof v === 'number' && isFinite(v) && v > 0) stats[k] += v;
+      }
+      lastSavedStatsJson = JSON.stringify(stats);
+    }
   });
+  let lastSavedStatsJson = '';
   setInterval(() => {
-    if (!logsDirty) return;
-    logsDirty = false;
-    browser.storage.local.set({ savedLogs: logs.slice(-cfg.maxLogEntries) }).catch(() => {});
+    const patch = {};
+    let dirty = false;
+    if (logsDirty) {
+      logsDirty = false;
+      patch.savedLogs = logs.slice(-cfg.maxLogEntries);
+      dirty = true;
+    }
+    const statsJson = JSON.stringify(stats);
+    if (statsJson !== lastSavedStatsJson) {
+      lastSavedStatsJson = statsJson;
+      patch.savedStats = Object.assign({}, stats);
+      dirty = true;
+    }
+    if (dirty) browser.storage.local.set(patch).catch(() => {});
   }, 10000);
   function debug(msg, data) {
     if (settings.debug) log('debug', msg, data);
@@ -147,8 +187,6 @@
     // (test: fanderr'de perde hiç kapanmadı). Bu yüzden aynı durumu da 3 sn'de bir yenile.
     if (prev && prev.key === key && Date.now() - prev.at < 3000) return;
     tabStatus.set(tabId, { key, status, at: Date.now() });
-    // Etiket kapalıysa bilgi etiketlerini gönderme; perde (hide) her zaman gönderilir.
-    if (!settings.showBanner && status.state === 'backup') return;
     browser.tabs.sendMessage(tabId, { type: 'ttv-status', status }).catch(() => {
       // İçerik betiği henüz hazır değil: bir sonraki yoklamada yeniden denensin.
       const cur = tabStatus.get(tabId);
@@ -249,6 +287,11 @@
     const m = /\/channel\/hls\/([^/?]+)\.m3u8/i.exec(details.url);
     if (!m) return;
     const channelName = decodeURIComponent(m[1]).toLowerCase();
+    if (isChannelDisabled(channelName)) {
+      if (settings.enabled) notifyTab(details.tabId, { state: 'whitelisted', channel: channelName });
+      if (channels.has(channelName)) stopWarm(channels.get(channelName));
+      return;
+    }
     debug('Master isteği: ' + channelName);
     if (settings.mainSwap && !details.url.includes('ttvk_swap=1')) {
       // Yönlendirilen istek bu dinleyiciye tekrar gelir ve aşağıdaki normal yoldan işlenir.
@@ -366,6 +409,7 @@
   async function prewarm(name, why) {
     name = String(name || '').toLowerCase();
     if (!/^[a-z0-9_]{2,25}$/.test(name)) return null;
+    if (isChannelDisabled(name)) return null;
     // Reklam atlatılırken kenar çubuğundaki imleç gezintileri oynatmayla ağı çekiştirmesin.
     if (why === 'imleç' && anyInAd()) {
       debug('İmleç ön ısıtması atlandı (reklam atlatılıyor): ' + name);
@@ -811,6 +855,10 @@
     stats.playlistsSeen++;
     debugSummary(text, url);
     const info = lookupMedia(url);
+    if (info && isChannelDisabled(info.channel)) {
+      notifyTab(info.tabId, { state: 'whitelisted', channel: info.channel });
+      return null;
+    }
     const quickAd = M.quickHasAdSignal(text, cfg);
     if (!info && !quickAd) return null; // tanınmayan, temiz playlist: dokunma
     // Tanınan her yayında playlist ayrıştırılır: zaman çizelgesi (kimlik) reklam olmasa da izlenir;
@@ -1204,6 +1252,10 @@
   browser.webRequest.onBeforeRequest.addListener(
     (details) => {
       if (!settings.enabled) return;
+      if (details.tabId >= 0) {
+        const ts = tabStatus.get(details.tabId);
+        if (ts && ts.status && ts.status.channel && isChannelDisabled(ts.status.channel)) return;
+      }
       const origin = details.documentUrl || details.originUrl || '';
       if (!/^https:\/\/([a-z0-9-]+\.)?twitch\.tv\//i.test(origin)) return;
       const host = new URL(details.url).hostname;
@@ -1222,7 +1274,11 @@
     ['blocking']
   );
 
-  browser.tabs.onRemoved.addListener((tabId) => tabStatus.delete(tabId));
+  browser.tabs.onRemoved.addListener((tabId) => {
+    tabStatus.delete(tabId);
+    tabBuffer.delete(tabId);
+    lastOverlayNotice.delete(tabId);
+  });
 
   // ---------- Popup / içerik betiği mesajları ----------
   browser.runtime.onMessage.addListener((msg, sender) => {

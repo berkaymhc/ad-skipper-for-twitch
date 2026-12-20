@@ -11,6 +11,7 @@
       document.querySelector('[data-a-target="video-player"]') ||
       document.querySelector('.video-player__container') ||
       document.querySelector('.video-player') ||
+      document.querySelector('[data-test-selector="video-player__video-container"]') ||
       null
     );
   }
@@ -202,7 +203,7 @@
   // Yedek akış sırasında tampon süresini arka plana bildir: yedek arama gecikirse bayat playlist
   // ancak tampon yeterliyken tekrar verilir, azalınca hemen perdeye geçilir (video takılmasın).
   setInterval(() => {
-    if (!pageEnabled) return;
+    if (!isActive()) return;
     if (currentState !== 'backup' && currentState !== 'hide') return;
     const v = videoEl();
     if (v) browser.runtime.sendMessage({ type: 'buffer', ahead: parseFloat(bufferAhead(v)) || 0 }).catch(() => {});
@@ -243,7 +244,7 @@
     return /(^|\.)(twitch\.tv|ttvnw\.net|jtvnw\.net|live-video\.net)$/.test(host);
   }
   function scanOverlayAds() {
-    if (!pageEnabled) {
+    if (!isActive()) {
       restoreOverlayVideos();
       return;
     }
@@ -300,6 +301,7 @@
 
   // ---------- Durum ----------
   function render(status) {
+    if (status && status.channel) currentChannel = String(status.channel).toLowerCase();
     const newState = status ? status.state : 'idle';
     if (newState !== currentState) {
       const v = videoEl();
@@ -331,7 +333,7 @@
     stopCurtain();
   }
   setInterval(() => {
-    if (!pageEnabled) return;
+    if (!isActive()) return;
     const adUi = twitchAdVisible();
     if (lingering && !adUi) {
       lingering = false;
@@ -341,7 +343,7 @@
     }
     if (!adUi) return;
     // Reklam etiketi görünüyor ama perde yok: algılanmamış bir reklam olabilir → ört.
-    if (!curtainActive && pageEnabled) {
+    if (!curtainActive && isActive()) {
       report('Twitch reklam etiketi görüldü, perde açıldı (durum: ' + currentState + ')');
       lingering = currentState !== 'hide';
       startCurtain(0);
@@ -369,7 +371,7 @@
   let gapLastJump = 0;
   let gapSnap = null;
   setInterval(() => {
-    if (!pageEnabled) {
+    if (!isActive()) {
       gapStuckSince = 0;
       gapSnap = null;
       gapLastT = -1;
@@ -441,26 +443,42 @@
   }, 500);
 
   let pageEnabled = true;
-  browser.storage.local.get({ enabled: true }).then((r) => (pageEnabled = r.enabled));
+  let pageShowBanner = true;
+  let disabledChannels = new Set();
+  let currentChannel = '';
+  function isActive() {
+    return pageEnabled && (!currentChannel || !disabledChannels.has(currentChannel)) && currentState !== 'whitelisted';
+  }
+  function deactivateUi() {
+    lingering = false;
+    stopCurtain();
+    hideBanner();
+    restoreOverlayVideos();
+    gapStuckSince = 0;
+    gapSnap = null;
+    gapLastT = -1;
+  }
+  browser.storage.local.get({ enabled: true, showBanner: true, disabledChannels: [] }).then((r) => {
+    pageEnabled = r.enabled !== false;
+    pageShowBanner = r.showBanner !== false;
+    disabledChannels = new Set(Array.isArray(r.disabledChannels) ? r.disabledChannels.map((ch) => String(ch).toLowerCase()) : []);
+    if (!isActive()) deactivateUi();
+  });
   browser.storage.onChanged.addListener((c) => {
-    if (!c.enabled) return;
-    pageEnabled = c.enabled.newValue;
-    if (!pageEnabled) {
-      lingering = false;
-      stopCurtain();
-      hideBanner();
-      restoreOverlayVideos();
-      gapStuckSince = 0;
-      gapSnap = null;
-      gapLastT = -1;
+    if (c.enabled) pageEnabled = c.enabled.newValue;
+    if (c.showBanner) {
+      pageShowBanner = c.showBanner.newValue;
+      if (!pageShowBanner) hideBanner();
     }
+    if (c.disabledChannels) {
+      disabledChannels = new Set(Array.isArray(c.disabledChannels.newValue) ? c.disabledChannels.newValue.map((ch) => String(ch).toLowerCase()) : []);
+    }
+    if (!isActive()) deactivateUi();
   });
 
   function renderInner(status) {
-    if (!pageEnabled) {
-      lingering = false;
-      stopCurtain();
-      hideBanner();
+    if (!isActive() || (status && status.state === 'whitelisted')) {
+      deactivateUi();
       return;
     }
     if (!status) {
@@ -474,6 +492,10 @@
       return;
     }
     releaseCurtain();
+    if (!pageShowBanner) {
+      hideBanner();
+      return;
+    }
     if (status.state === 'backup') {
       showBanner(t('bannerBackup', [String(status.quality)]), '#3ddc84');
     } else if (status.state === 'idle' && status.endedAfter) {
@@ -511,7 +533,7 @@
   function channelFromLink(a) {
     if (!a || !a.getAttribute) return null;
     const href = a.getAttribute('href') || '';
-    const m = /^(?:https:\/\/www\.twitch\.tv)?\/([A-Za-z0-9_]{2,25})\/?$/.exec(href);
+    const m = /^(?:https:\/\/(?:www|m)\.twitch\.tv)?\/([A-Za-z0-9_]{2,25})\/?$/.exec(href);
     if (!m) return null;
     const name = m[1].toLowerCase();
     if (RESERVED.has(name)) return null;

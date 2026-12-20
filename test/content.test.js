@@ -196,6 +196,13 @@ function boot(options = {}) {
     setEnabled: (v) => {
       for (const fn of storageListeners) fn({ enabled: { oldValue: !v, newValue: v } });
     },
+    setShowBanner: (v) => {
+      for (const fn of storageListeners) fn({ showBanner: { oldValue: !v, newValue: v } });
+    },
+    setDisabledChannels: (list) => {
+      for (const fn of storageListeners) fn({ disabledChannels: { oldValue: [], newValue: list } });
+    },
+    banner: () => document.getElementById('ttv-kesintisiz-banner'),
     reportsMatching: (re) => reports.filter((r) => re.test(r)),
     curtain: () => document.getElementById('ttv-kesintisiz-curtain'),
     // Twitch'in "Reklam" etiketi
@@ -413,4 +420,49 @@ test('kapatılınca açık perde kapanır, gizlenen overlay videosu geri gelir; 
   assert.ok(h.curtain(), 'yeniden açılınca reklam durumunda perde açılmalı');
   assert.strictEqual(h.main.currentTime, 20.4, 'boşluk atlatıcı yeniden çalışmalı');
   assert.strictEqual(adVideo.muted, true, 'yeniden açılınca overlay videosu yine susturulmalı');
+});
+
+// ---------- showBanner=false ve beyaz liste (whitelisted) ----------
+test('showBanner=false: hide → backup geçişinde perde kalkar, durum etiketi gösterilmez; idle+endedAfter etiket göstermez', async () => {
+  const h = boot({ storage: { showBanner: false } });
+  await h.clock.advance(1000);
+  h.status('hide', { channel: 'foo', endsAt: 0 });
+  assert.ok(h.curtain(), 'showBanner=false iken perde yine açılmalı');
+  await h.clock.advance(500);
+  assert.strictEqual(h.main.muted, true);
+
+  h.status('backup', { channel: 'foo', quality: '720p60', source: 'site/ps4' });
+  assert.strictEqual(h.curtain(), null, 'backup gelince perde kalkmalı');
+  assert.strictEqual(h.main.muted, false, 'ses geri gelmeli');
+  const b1 = h.banner();
+  assert.ok(!b1 || b1.style.opacity === '0', 'showBanner=false iken backup etiketi gösterilmemeli');
+
+  h.status('idle', { channel: 'foo', endedAfter: 12 });
+  const b2 = h.banner();
+  assert.ok(!b2 || b2.style.opacity === '0', 'showBanner=false iken idle+endedAfter etiketi gösterilmemeli');
+
+  // Yeniden açıldığında backup etiketi tekrar görünür.
+  h.setShowBanner(true);
+  h.status('backup', { channel: 'foo', quality: '720p60', source: 'site/ps4' });
+  assert.strictEqual(h.banner().style.opacity, '1');
+});
+
+test('whitelisted kanalda perde açılmaz, overlay videosuna dokunulmaz, boşluk atlatıcı çalışmaz', async () => {
+  const h = boot({ storage: { disabledChannels: ['trustedch'] } });
+  await h.clock.advance(1000);
+  const adVideo = new FakeVideo('https://ads.example-cdn.com/spot.mp4');
+  h.document.body.append(adVideo);
+  h.main.currentTime = 10;
+  h.main.ranges = [[5, 12.5]];
+
+  h.status('whitelisted', { channel: 'trustedch' });
+  h.send({ type: 'ttv-overlay-ad' });
+  h.status('hide', { channel: 'trustedch', endsAt: 0 });
+  await h.clock.advance(4000);
+
+  assert.strictEqual(adVideo.muted, false, 'beyaz listede overlay videosuna dokunulmamalı');
+  assert.strictEqual(adVideo.paused, false);
+  assert.strictEqual(h.curtain(), null, 'beyaz listede perde açılmamalı');
+  assert.strictEqual(h.main.muted, false);
+  assert.strictEqual(h.main.currentTime, 10, 'beyaz listede boşluk atlatıcı çalışmamalı');
 });

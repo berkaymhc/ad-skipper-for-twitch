@@ -13,3 +13,6 @@ dist/
 *.xpi
 .DS_Store
 Thumbs.db
+
+# Yerel arşiv
+adblock-for-Twitch-archive/

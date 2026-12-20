@@ -15,6 +15,7 @@
   <label class="row"><input type="checkbox" id="enabled"> <span data-i18n="optEnabled"></span></label>
   <label class="row"><input type="checkbox" id="showBanner"> <span data-i18n="optShowBanner"></span></label>
   <label class="row"><input type="checkbox" id="prewarmHover"> <span data-i18n="optPrewarmHover"></span></label>
+  <label class="row" id="channelRow" hidden><input type="checkbox" id="channelDisabled"> <span id="channelDisabledLabel"></span></label>
 
   <details id="advanced">
     <summary data-i18n="advanced"></summary>
@@ -34,11 +35,15 @@
     <div class="support-title" data-i18n="supportTitle"></div>
     <a id="patreon" class="patreon-btn" href="https://www.patreon.com/AdSkipper" target="_blank" rel="noopener noreferrer" data-i18n="supportPatreon"></a>
     <div class="crypto-grid">
-      <button class="crypto-btn" data-coin="ETH">ETH</button>
-      <button class="crypto-btn" data-coin="SOL">SOL</button>
-      <button class="crypto-btn" data-coin="TRX">TRX</button>
+      <button class="crypto-btn" data-coin="ETH" data-network="ERC-20">ETH</button>
+      <button class="crypto-btn" data-coin="SOL" data-network="Solana">SOL</button>
+      <button class="crypto-btn" data-coin="TRX" data-network="TRC-20">TRX</button>
     </div>
     <div class="hint" data-i18n="supportHint"></div>
+    <div class="footer-links">
+      <a href="https://addons.mozilla.org/addon/ad-skipper-for-twitch/reviews/" target="_blank" rel="noopener noreferrer" data-i18n="linkRate"></a>
+      <a href="https://github.com/berkaymhc/ad-skipper-for-twitch/issues/new/choose" target="_blank" rel="noopener noreferrer" data-i18n="linkReportBug"></a>
+    </div>
   </section>
   <p id="msg"></p>
   <script src="popup.js"></script>

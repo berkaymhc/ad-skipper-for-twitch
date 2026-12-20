@@ -16,6 +16,13 @@
   "optEnabled": { "message": "Enabled" },
   "optShowBanner": { "message": "Show status label on player" },
   "optPrewarmHover": { "message": "Pre-open backup when hovering a channel link" },
+  "optDisableChannel": {
+    "message": "Disable on $CHANNEL$",
+    "placeholders": { "channel": { "content": "$1", "example": "somechannel" } }
+  },
+  "linkRate": { "message": "★ Rate add-on" },
+  "linkReportBug": { "message": "Report a bug" },
+  "logStatsLabel": { "message": "Stats" },
   "advanced": { "message": "Advanced" },
   "optDebug": { "message": "Verbose logging (for testing)" },
   "btnDiagnose": { "message": "Test backup streams" },
@@ -30,8 +37,12 @@
     "placeholders": { "count": { "content": "$1", "example": "120" } }
   },
 
-  "statusStaleBackground": { "message": "The background script is running an old version. Reload the extension with \"Reload\" on the about:debugging page." },
+  "statusStaleBackground": { "message": "The background script is running an old version. Restart Firefox, or disable and re-enable the add-on in about:addons." },
   "statusOff": { "message": "Off" },
+  "statusWhitelisted": {
+    "message": "Disabled on this channel: $CHANNEL$",
+    "placeholders": { "channel": { "content": "$1", "example": "somechannel" } }
+  },
   "statusNoStream": { "message": "No Twitch stream detected in this tab." },
   "statusBackup": {
     "message": "Ad break: stream is playing from a backup stream ($QUALITY$, $SOURCE$)",
@@ -60,7 +71,7 @@
   "statCsaiBlocked": { "message": "Ad requests blocked" },
   "statPlaylistsSeen": { "message": "Playlists processed" },
 
-  "diagNoResponse": { "message": "The background script did not respond. Reload the extension with \"Reload\" on the about:debugging page." },
+  "diagNoResponse": { "message": "The background script did not respond. Restart Firefox, or disable and re-enable the add-on in about:addons." },
   "diagNoStream": { "message": "No stream detected in this tab. Open a stream and reload the page." },
   "diagError": {
     "message": "Error: $ERROR$",

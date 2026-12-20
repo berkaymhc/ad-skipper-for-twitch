@@ -139,7 +139,7 @@ Requirements: Node.js and npm; Firefox for manual testing. The test harness is W
 
 ```sh
 npm install
-npm test          # unit + integration tests (65 tests)
+npm test          # unit + integration tests (70 tests)
 npm run lint      # Mozilla web-ext lint
 npm run build     # writes web-ext-artifacts/ad_skipper_for_twitch-<version>.zip
 npm start         # opens a temporary Firefox profile with the extension loaded

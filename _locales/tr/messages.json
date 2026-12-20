@@ -13,6 +13,13 @@
   "optEnabled": { "message": "Etkin" },
   "optShowBanner": { "message": "Oynatıcıda durum etiketi göster" },
   "optPrewarmHover": { "message": "Kanal bağlantısının üzerine gelince yedeği önceden aç" },
+  "optDisableChannel": {
+    "message": "Bu kanalda devre dışı bırak ($CHANNEL$)",
+    "placeholders": { "channel": { "content": "$1", "example": "kanal" } }
+  },
+  "linkRate": { "message": "★ Puan ver" },
+  "linkReportBug": { "message": "Sorun bildir" },
+  "logStatsLabel": { "message": "İstatistik" },
   "advanced": { "message": "Gelişmiş" },
   "optDebug": { "message": "Ayrıntılı log (test için)" },
   "btnDiagnose": { "message": "Yedek akışları test et" },
@@ -27,8 +34,12 @@
     "placeholders": { "count": { "content": "$1", "example": "120" } }
   },
 
-  "statusStaleBackground": { "message": "Arka plan eski sürümde çalışıyor. about:debugging sayfasında eklentiyi \"Yeniden Yükle\" ile yenile." },
+  "statusStaleBackground": { "message": "Arka plan eski sürümde çalışıyor. Firefox'u yeniden başlat veya about:addons sayfasında eklentiyi devre dışı bırakıp tekrar etkinleştir." },
   "statusOff": { "message": "Kapalı" },
+  "statusWhitelisted": {
+    "message": "Bu kanalda devre dışı: $CHANNEL$",
+    "placeholders": { "channel": { "content": "$1", "example": "kanal" } }
+  },
   "statusNoStream": { "message": "Bu sekmede Twitch yayını algılanmadı." },
   "statusBackup": {
     "message": "Reklam arası: yayın yedek akıştan oynuyor ($QUALITY$, $SOURCE$)",
@@ -57,7 +68,7 @@
   "statCsaiBlocked": { "message": "Engellenen reklam isteği" },
   "statPlaylistsSeen": { "message": "İşlenen playlist" },
 
-  "diagNoResponse": { "message": "Arka plan yanıt vermedi. Eklentiyi about:debugging sayfasında \"Yeniden Yükle\" ile yenile." },
+  "diagNoResponse": { "message": "Arka plan yanıt vermedi. Firefox'u yeniden başlat veya about:addons sayfasında eklentiyi devre dışı bırakıp tekrar etkinleştir." },
   "diagNoStream": { "message": "Bu sekmede yayın algılanmadı. Yayını açıp sayfayı yenile." },
   "diagError": {
     "message": "Hata: $ERROR$",

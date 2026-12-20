@@ -101,7 +101,7 @@ async function boot(storage) {
   const clock = createClock(START);
   const net = createNet(clock);
   const filters = new Map();
-  const listeners = { before: [], message: [] };
+  const listeners = { before: [], message: [], tabRemoved: [] };
   const sent = [];
   let reqSeq = 0;
   const noopEvent = { addListener() {} };
@@ -119,7 +119,7 @@ async function boot(storage) {
         sent.push({ tabId, msg });
         return Promise.resolve();
       },
-      onRemoved: noopEvent,
+      onRemoved: { addListener: (fn) => listeners.tabRemoved.push(fn) },
     },
     webRequest: {
       onBeforeRequest: { addListener: (fn, filter) => listeners.before.push({ fn, filter }) },
@@ -159,7 +159,7 @@ async function boot(storage) {
     if (f === 'background.js') {
       const marker = "  log('info', 'Eklenti başladı v'";
       assert.ok(code.includes(marker), 'enjeksiyon işareti bulunamadı');
-      code = code.replace(marker, '  globalThis.__TTV_TEST__ = { channels, candKey, anyInAd, mediaInfo };\n' + marker);
+      code = code.replace(marker, '  globalThis.__TTV_TEST__ = { channels, candKey, anyInAd, mediaInfo, tabStatus, tabBuffer, lastOverlayNotice };\n' + marker);
     }
     vm.runInContext(code, sandbox, { filename: f });
   }
@@ -177,6 +177,9 @@ async function boot(storage) {
     sent,
     twitch: sandbox.TTV_TWITCH,
     internals: sandbox.__TTV_TEST__,
+    removeTab: (tabId) => {
+      for (const fn of listeners.tabRemoved) fn(tabId);
+    },
     channel: (name) => h.internals.channels.get(name || 'foo'),
     // Sayfanın GQL isteği (PlaybackAccessToken): dinleyiciyi doğrudan çağırır.
     gql(body, details) {
@@ -753,4 +756,39 @@ test('G6: sayfanın canlı PlaybackAccessToken isteği ön ısıtmayı (jeton) b
   off.gql(gqlBody('foo'));
   await off.clock.advance(100);
   assert.strictEqual(off.count((i) => i.kind === 'gql'), 0);
+});
+
+test('showBanner=false iken backup durumu yine sekmeye gönderilir (perde takılı kalmasın)', async () => {
+  const h = await boot({ showBanner: false, prewarmGate: false });
+  await h.openChannel('foo');
+  const seq = 100;
+  const adBody = mediaText(seq, [false, false, false, false], h.clock.now() - 8000, 'orig');
+  await h.intercept('media', { url: MAIN_URL }, adBody);
+  const backupMsgs = h.sent.filter((s) => s.tabId === 1 && s.msg && s.msg.type === 'ttv-status' && s.msg.status.state === 'backup');
+  assert.ok(backupMsgs.length >= 1, 'showBanner=false iken backup durumu gönderilmeli');
+});
+
+test('disabledChannels: beyaz listedeki kanalda master/media playliste dokunulmaz ve whitelisted bildirilir', async () => {
+  const h = await boot({ disabledChannels: ['trusted'], prewarmGate: false });
+  const m = h.masterRequest({ url: usherUrl('trusted') }, MASTER);
+  assert.strictEqual(m.result, undefined, 'beyaz listede kapı/takas yapılmamalı');
+  assert.strictEqual(h.channel('trusted'), undefined, 'beyaz listede kanal durumu oluşturulmamalı');
+  const wl = h.sent.filter((s) => s.tabId === 1 && s.msg && s.msg.type === 'ttv-status' && s.msg.status.state === 'whitelisted' && s.msg.status.channel === 'trusted');
+  assert.strictEqual(wl.length, 1, 'whitelisted durumu sekmeye bildirilmeli');
+  assert.strictEqual(h.net.log.length, 0, 'beyaz listede ağ isteği atılmamalı');
+});
+
+test('tabs.onRemoved: tabStatus, tabBuffer ve lastOverlayNotice temizlenir', async () => {
+  const h = await boot({ prewarmGate: false });
+  await h.openChannel('foo');
+  h.message({ type: 'buffer', ahead: 4.2 }, { tab: { id: 1 } });
+  h.internals.lastOverlayNotice.set(1, h.clock.now());
+  assert.ok(h.internals.tabStatus.has(1));
+  assert.ok(h.internals.tabBuffer.has(1));
+  assert.ok(h.internals.lastOverlayNotice.has(1));
+
+  h.removeTab(1);
+  assert.strictEqual(h.internals.tabStatus.has(1), false);
+  assert.strictEqual(h.internals.tabBuffer.has(1), false);
+  assert.strictEqual(h.internals.lastOverlayNotice.has(1), false);
 });
