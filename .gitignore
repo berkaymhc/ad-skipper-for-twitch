@@ -14,5 +14,6 @@ dist/
 .DS_Store
 Thumbs.db
 
-# Yerel arşiv
+# Yerel arşiv ve demo videoları
 adblock-for-Twitch-archive/
+demos/

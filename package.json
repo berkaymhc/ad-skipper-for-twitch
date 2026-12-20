@@ -1,13 +1,13 @@
 {
   "name": "ttv-kesintisiz",
-  "version": "0.8.4",
+  "version": "0.8.5",
   "private": true,
   "license": "MIT",
   "description": "Firefox eklentisi: Twitch reklam arasında yayını reklamsız yedek akıştan oynatır.",
   "scripts": {
     "test": "node --test test/m3u8.test.js test/background.test.js test/content.test.js test/splice.test.js test/score.test.js",
-    "lint": "npx --yes web-ext@8 lint --ignore-files test test/** tools tools/** store store/** docs docs/** .github .github/** dist dist/** adblock-for-Twitch-archive adblock-for-Twitch-archive/** package.json README.md",
-    "build": "npx --yes web-ext@8 build --overwrite-dest --ignore-files test test/** tools tools/** store store/** docs docs/** .github .github/** dist dist/** adblock-for-Twitch-archive adblock-for-Twitch-archive/** package.json README.md",
-    "start": "npx --yes web-ext@8 run --url https://www.twitch.tv/directory/all --ignore-files test test/** tools tools/** store store/** docs docs/** .github .github/** dist dist/** adblock-for-Twitch-archive adblock-for-Twitch-archive/** package.json README.md"
+    "lint": "npx --yes web-ext@8 lint --ignore-files test test/** tools tools/** store store/** docs docs/** .github .github/** dist dist/** adblock-for-Twitch-archive adblock-for-Twitch-archive/** demos demos/** package.json README.md",
+    "build": "npx --yes web-ext@8 build --overwrite-dest --ignore-files test test/** tools tools/** store store/** docs docs/** .github .github/** dist dist/** adblock-for-Twitch-archive adblock-for-Twitch-archive/** demos demos/** package.json README.md",
+    "start": "npx --yes web-ext@8 run --url https://www.twitch.tv/directory/all --ignore-files test test/** tools tools/** store store/** docs docs/** .github .github/** dist dist/** adblock-for-Twitch-archive adblock-for-Twitch-archive/** demos demos/** package.json README.md"
   }
 }
