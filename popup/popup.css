@@ -9,6 +9,7 @@ header strong { font-size: 15px; color: var(--accent); }
 .status.idle { border-color: var(--accent); }
 .row { display: flex; gap: 8px; align-items: center; margin: 6px 0; cursor: pointer; }
 .row.col { flex-direction: column; align-items: stretch; gap: 4px; cursor: default; }
+[hidden] { display: none !important; }
 select { padding: 4px; font: inherit; }
 .status.hide { border-color: #f5a623; }
 .status.whitelisted { border-color: #888; }
