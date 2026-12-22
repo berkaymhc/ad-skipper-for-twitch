@@ -52,6 +52,33 @@
 
 All Twitch-specific tunables — ad markers, player-type lists, timings and limits — live in [`src/config.js`](src/config.js).
 
+## How it compares
+
+If **vaft**, **AdGuard Extra** or **TTV LOL Pro** already works well for you, there is no need to switch — they share the same core idea of replacing stitched ad segments with an ad-free backup stream. The main differences:
+
+- **Network layer instead of Worker patching.** vaft and AdGuard Extra hook into Twitch's page / Web Worker to modify playlist fetches. Ad Skipper uses Firefox's `webRequest.filterResponseData` API to rewrite the HLS playlist before it reaches the player.
+- **No setup.** It installs standalone from AMO — no uBlock Origin scriptlet or userscript manager.
+- **Pre-warming.** Backup sessions are opened when you hover a channel link and as the stream loads, so some ads are skipped before they begin.
+- **Curtain fallback.** If every backup still contains the ad, the ad is muted and covered with a countdown curtain instead of playing through or stalling the player.
+- **Firefox for Android.** Works on Firefox for Android 120+, including `m.twitch.tv`, with a responsive popup.
+
+## FAQ
+
+**Does it download a backup stream all the time?**
+No. During normal viewing the original stream plays untouched at your chosen quality. In the background the extension only fetches tiny `.m3u8` playlist files (a few KB every ~10 s) to keep backup sessions warm. Backup video segments are used only while an ad is stitched into the stream.
+
+**Does it work on Chrome or Edge?**
+No. Chromium does not provide `webRequest.filterResponseData`, which the extension relies on. It is Firefox desktop 115+ and Firefox for Android 120+ only.
+
+**Does it work on Firefox ESR?**
+Yes. The minimum is Firefox 115, so ESR 115, ESR 128 and newer releases are supported.
+
+**Why does a curtain sometimes appear instead of an instant skip?**
+Pre-roll ads are tied to your IP, so every new backup session can receive the same ad. The curtain keeps the ad muted and covered until a clean source is available or the break ends.
+
+**Was AI used to build it?**
+Yes — AI coding assistants were used during development. Every change is tested against real Twitch streams with the automated Firefox test harness and the unit tests in `test/`, and the extension passes Mozilla's AMO review. The source is readable and not minified, so anyone can inspect it.
+
 ## Screenshots
 
 | Popup — backup stream active | Popup — advanced diagnostics |
@@ -146,6 +173,10 @@ npm start         # opens a temporary Firefox profile with the extension loaded
 ```
 
 `npm run build` is the package to upload to AMO. `docs/`, `test/`, `tools/`, `store/` and development files are excluded from the built extension.
+
+### How it was built and tested
+
+Development was AI-assisted, and every change was verified against real Twitch streams: 70 unit/integration tests (`npm test`), Mozilla `web-ext lint` (0 errors/warnings), and the Selenium/Firefox field-test harness under `tools/harness/` that records the extension log, player state and side-by-side screenshots (see the field test above). The shipped code is plain, unminified JavaScript.
 
 ### Project layout
 
