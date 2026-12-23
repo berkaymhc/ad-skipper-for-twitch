@@ -1,0 +1,146 @@
+{
+  "supportTitle": { "message": "Apoiar o desenvolvedor" },
+  "supportGithub": { "message": "♡ GitHub Sponsors" },
+  "supportPatreon": { "message": "♥ Apoiar no Patreon" },
+  "supportHint": { "message": "Extensão gratuita e sem anúncios. Apoie via GitHub Sponsors (único/mensal), Patreon ou cripto; os botões de cripto copiam o endereço." },
+  "supportCopyTitle": { "message": "Copiar endereço de $COIN$", "placeholders": { "coin": { "content": "$1", "example": "ETH" } } },
+  "supportCopied": { "message": "COPIADO" },
+  "extensionName": { "message": "Ad Skipper for Twitch" },
+  "extensionDescription": {
+    "message": "Mantém as lives da Twitch tocando durante os anúncios usando um stream reserva sem anúncios; se não houver, silencia e cobre o anúncio."
+  },
+
+  "popupLoading": { "message": "Carregando status…" },
+  "optEnabled": { "message": "Ativado" },
+  "optShowBanner": { "message": "Mostrar status no player" },
+  "optPrewarmHover": { "message": "Pré-abrir reserva ao passar o mouse no link" },
+  "optDisableChannel": {
+    "message": "Desativar em $CHANNEL$",
+    "placeholders": { "channel": { "content": "$1", "example": "somechannel" } }
+  },
+  "linkRate": { "message": "★ Avaliar" },
+  "linkReportBug": { "message": "Relatar erro" },
+  "rateTitle": { "message": "Curtindo o Ad Skipper?" },
+  "rateText": { "message": "Uma avaliação rápida no Firefox Add-ons ajuda outros usuários a encontrarem a extensão." },
+  "rateCta": { "message": "★ Avaliar extensão" },
+  "rateDismiss": { "message": "Agora não" },
+  "btnPreviewRate": { "message": "Prévia do aviso de avaliação" },
+  "btnPreviewSupport": { "message": "Prévia do aviso de apoio" },
+  "supportNudgeTitle": {
+    "message": "🎉 $COUNT$ pausas de anúncio puladas!",
+    "placeholders": { "count": { "content": "$1", "example": "50" } }
+  },
+  "supportNudgeText": {
+    "message": "Cerca de $MINUTES$ min de anúncios evitados. O Ad Skipper segue gratuito e sem anúncios. Se foi útil, considere uma contribuição única.",
+    "placeholders": { "minutes": { "content": "$1", "example": "25" } }
+  },
+  "supportNudgeTextShort": { "message": "O Ad Skipper segue gratuito e sem anúncios. Se foi útil, considere uma contribuição única." },
+  "supportNudgeCta": { "message": "♥ Apoiar" },
+  "valueTitle": {
+    "message": "🛡️ $COUNT$ pausas de anúncio puladas",
+    "placeholders": { "count": { "content": "$1", "example": "11" } }
+  },
+  "valueClean": {
+    "message": "$COUNT$ puladas sem cobrir a tela",
+    "placeholders": { "count": { "content": "$1", "example": "8" } }
+  },
+  "valueTime": {
+    "message": "~$MINUTES$ min de anúncios evitados",
+    "placeholders": { "minutes": { "content": "$1", "example": "5" } }
+  },
+  "disabledListTitle": {
+    "message": "Canais desativados ($COUNT$)",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "btnRemoveChannel": { "message": "Remover" },
+  "btnRemoveChannelTitle": {
+    "message": "Reativar $CHANNEL$",
+    "placeholders": { "channel": { "content": "$1", "example": "somechannel" } }
+  },
+  "btnResetStats": { "message": "Zerar estatísticas" },
+  "msgStatsReset": { "message": "Estatísticas zeradas." },
+  "logStatsLabel": { "message": "Estatísticas" },
+  "advanced": { "message": "Avançado" },
+  "optDebug": { "message": "Log detalhado (para testes)" },
+  "btnDiagnose": { "message": "Testar streams reserva" },
+  "btnDiagnoseRunning": { "message": "Testando…" },
+  "btnCopyLogs": { "message": "Copiar logs" },
+  "btnClearLogs": { "message": "Limpar" },
+  "btnClearConfirm": { "message": "Tem certeza?" },
+  "msgClearConfirm": { "message": "Clique de novo em 3 s para apagar." },
+  "msgLogsCleared": { "message": "Logs limpos." },
+  "msgLogsCopied": {
+    "message": "$COUNT$ linhas copiadas.",
+    "placeholders": { "count": { "content": "$1", "example": "120" } }
+  },
+
+  "statusStaleBackground": { "message": "O script em segundo plano está em uma versão antiga. Reinicie o Firefox ou desative e reative a extensão em about:addons." },
+  "statusOff": { "message": "Desativado" },
+  "statusWhitelisted": {
+    "message": "Desativado neste canal: $CHANNEL$",
+    "placeholders": { "channel": { "content": "$1", "example": "somechannel" } }
+  },
+  "statusNoStream": { "message": "Nenhuma live da Twitch detectada nesta aba." },
+  "statusBackup": {
+    "message": "Anúncio: reproduzindo por stream reserva ($QUALITY$, $SOURCE$)",
+    "placeholders": {
+      "quality": { "content": "$1", "example": "720p60" },
+      "source": { "content": "$2", "example": "embed" }
+    }
+  },
+  "statusHide": { "message": "Anúncio: nenhum stream sem anúncios encontrado; anúncio silenciado e coberto." },
+  "statusWatching": {
+    "message": "Assistindo: $CHANNEL$",
+    "placeholders": { "channel": { "content": "$1", "example": "somechannel" } }
+  },
+  "statusWatchingLastAd": {
+    "message": "Assistindo: $CHANNEL$ · último anúncio durou $SECONDS$ s",
+    "placeholders": {
+      "channel": { "content": "$1", "example": "somechannel" },
+      "seconds": { "content": "$2", "example": "30" }
+    }
+  },
+
+  "statAdBreaks": { "message": "Pausas de anúncio capturadas" },
+  "statBackupPolls": { "message": "Atualizações no stream reserva" },
+  "statHidePolls": { "message": "Atualizações cobertas" },
+  "statMafSeen": { "message": "Sinais de anúncio fora do stream" },
+  "statCsaiBlocked": { "message": "Requisições de anúncio bloqueadas" },
+  "statPlaylistsSeen": { "message": "Playlists processadas" },
+
+  "diagNoResponse": { "message": "O script em segundo plano não respondeu. Reinicie o Firefox ou desative e reative a extensão em about:addons." },
+  "diagNoStream": { "message": "Nenhuma live detectada nesta aba. Abra uma live e recarregue a página." },
+  "diagError": {
+    "message": "Erro: $ERROR$",
+    "placeholders": { "error": { "content": "$1" } }
+  },
+
+  "curtainTitle": { "message": "🛡️ Pausa de anúncio" },
+  "curtainBackupFound": { "message": "Stream sem anúncios encontrado, a live volta em instantes…" },
+  "curtainCountdown": {
+    "message": "Nenhum stream sem anúncios encontrado. O anúncio toca em silêncio em segundo plano; a live volta em cerca de $SECONDS$ s.",
+    "placeholders": { "seconds": { "content": "$1", "example": "25" } }
+  },
+  "curtainAlmostDone": { "message": "O anúncio está quase acabando, a live volta em instantes…" },
+  "curtainNoEstimate": { "message": "Nenhum stream sem anúncios encontrado. O anúncio toca em silêncio em segundo plano; a live volta quando acabar." },
+
+  "bannerBackup": {
+    "message": "🛡️ Pulando anúncio · live segue por stream reserva ($QUALITY$)",
+    "placeholders": { "quality": { "content": "$1", "example": "720p60" } }
+  },
+  "bannerEnded": {
+    "message": "✓ Pausa de anúncio encerrada ($SECONDS$ s)",
+    "placeholders": { "seconds": { "content": "$1", "example": "30" } }
+  },
+  "bannerMilestone": {
+    "message": "🎉 $COUNT$ pausas de anúncio puladas · cerca de $MINUTES$ min de anúncios evitados",
+    "placeholders": {
+      "count": { "content": "$1", "example": "10" },
+      "minutes": { "content": "$2", "example": "5" }
+    }
+  },
+  "bannerMilestoneShort": {
+    "message": "🎉 $COUNT$ pausas de anúncio puladas",
+    "placeholders": { "count": { "content": "$1", "example": "10" } }
+  }
+}

@@ -1,7 +1,8 @@
 {
   "supportTitle": { "message": "Support the developer" },
+  "supportGithub": { "message": "♡ GitHub Sponsors" },
   "supportPatreon": { "message": "♥ Support on Patreon" },
-  "supportHint": { "message": "This extension is free and ad-free. If you like it, you can support it on Patreon or with crypto; the crypto buttons copy the wallet address." },
+  "supportHint": { "message": "This extension is free and ad-free. Support via GitHub Sponsors (one-time/monthly), Patreon, or crypto; crypto buttons copy the wallet address." },
   "supportCopyTitle": { "message": "Copy $COIN$ address", "placeholders": { "coin": { "content": "$1", "example": "ETH" } } },
   "supportCopied": { "message": "COPIED" },
   "extensionName": {
@@ -27,6 +28,17 @@
   "rateCta": { "message": "★ Rate add-on" },
   "rateDismiss": { "message": "No thanks" },
   "btnPreviewRate": { "message": "Preview rating prompt" },
+  "btnPreviewSupport": { "message": "Preview support prompt" },
+  "supportNudgeTitle": {
+    "message": "🎉 $COUNT$ ad breaks skipped!",
+    "placeholders": { "count": { "content": "$1", "example": "50" } }
+  },
+  "supportNudgeText": {
+    "message": "About $MINUTES$ min of ads avoided. Ad Skipper stays free and ad-free. If it's been useful, consider a one-time tip to support development.",
+    "placeholders": { "minutes": { "content": "$1", "example": "25" } }
+  },
+  "supportNudgeTextShort": { "message": "Ad Skipper stays free and ad-free. If it's been useful, consider a one-time tip to support development." },
+  "supportNudgeCta": { "message": "♥ Support" },
   "valueTitle": {
     "message": "🛡️ $COUNT$ ad breaks skipped",
     "placeholders": { "count": { "content": "$1", "example": "11" } }

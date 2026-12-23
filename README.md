@@ -39,7 +39,7 @@
 - **One-time rating nudge.** After 5 curtain-free skips the status label offers a single “★ Rate add-on” link (with a dismiss button), or the popup shows the same card once if the label is off. Never shown again after it has appeared once.
 - **Per-channel control.** Disable the add-on on a channel from the popup, review disabled channels in an expandable list and re-enable any of them with one click. A two-click “Reset stats” button clears the local counters.
 - **No account, no tracking, no proxy, no server.** Settings, whitelist, stats and diagnostic logs stay in your browser. The extension only talks to Twitch's own servers.
-- **Firefox desktop + Android.** The interface is available in English and Turkish.
+- **Firefox desktop + Android.** The interface is available in English, Turkish, German, Spanish, French, and Brazilian Portuguese.
 
 ## How it works
 
@@ -230,7 +230,7 @@ The idea was to reach Twitch through a country where pre-roll ads are not served
 
 ## Support
 
-Ad Skipper for Twitch is free and has no ads or paid features. If it saves you some ad breaks, you can support development at [patreon.com/AdSkipper](https://www.patreon.com/AdSkipper) or with the crypto addresses shown in the popup.
+Ad Skipper for Twitch is free and has no ads or paid features. If it saves you some ad breaks, you can support development via [GitHub Sponsors](https://github.com/sponsors/berkaymhc) (one-time or monthly), [patreon.com/AdSkipper](https://www.patreon.com/AdSkipper), or the crypto addresses shown in the popup.
 
 Bug reports are welcome — open an issue with the output of **Advanced → Copy logs**. Please do not paste personal information.
 

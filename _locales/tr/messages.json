@@ -1,8 +1,9 @@
 {
   "extensionName": { "message": "Ad Skipper for Twitch" },
   "supportTitle": { "message": "Geliştiriciye destek" },
+  "supportGithub": { "message": "♡ GitHub Sponsors" },
   "supportPatreon": { "message": "♥ Patreon'da destek ol" },
-  "supportHint": { "message": "Eklenti ücretsiz ve reklamsız. Beğendiysen Patreon ya da kripto ile destek olabilirsin; kripto düğmeleri cüzdan adresini kopyalar." },
+  "supportHint": { "message": "Eklenti ücretsiz ve reklamsız. GitHub Sponsors (tek seferlik/aylık), Patreon ya da kripto ile destek olabilirsin; kripto düğmeleri adresi kopyalar." },
   "supportCopyTitle": { "message": "$COIN$ adresini kopyala", "placeholders": { "coin": { "content": "$1", "example": "ETH" } } },
   "supportCopied": { "message": "KOPYALANDI" },
   "extensionDescription": {
@@ -24,6 +25,17 @@
   "rateCta": { "message": "★ Puan ver" },
   "rateDismiss": { "message": "Gerek yok" },
   "btnPreviewRate": { "message": "Puan hatırlatıcısını önizle" },
+  "btnPreviewSupport": { "message": "Destek kartını önizle" },
+  "supportNudgeTitle": {
+    "message": "🎉 $COUNT$ reklam arası atlandı!",
+    "placeholders": { "count": { "content": "$1", "example": "50" } }
+  },
+  "supportNudgeText": {
+    "message": "Yaklaşık $MINUTES$ dk reklam izlemedin. Eklenti hep ücretsiz kalacak. Geliştirmeyi tek seferlik bir kahveyle desteklemek ister misin?",
+    "placeholders": { "minutes": { "content": "$1", "example": "25" } }
+  },
+  "supportNudgeTextShort": { "message": "Eklenti hep ücretsiz ve reklamsız kalacak. İşine yaradıysa geliştirmeyi tek seferlik destekleyebilirsin." },
+  "supportNudgeCta": { "message": "♥ Destek ol" },
   "valueTitle": {
     "message": "🛡️ $COUNT$ reklam arası atlandı",
     "placeholders": { "count": { "content": "$1", "example": "11" } }

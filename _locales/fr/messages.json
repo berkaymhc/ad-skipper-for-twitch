@@ -1,0 +1,146 @@
+{
+  "supportTitle": { "message": "Soutenir le développeur" },
+  "supportGithub": { "message": "♡ GitHub Sponsors" },
+  "supportPatreon": { "message": "♥ Soutenir sur Patreon" },
+  "supportHint": { "message": "Extension gratuite et sans pub. Soutenez-la via GitHub Sponsors (unique/mensuel), Patreon ou crypto ; les boutons crypto copient l'adresse." },
+  "supportCopyTitle": { "message": "Copier l'adresse $COIN$", "placeholders": { "coin": { "content": "$1", "example": "ETH" } } },
+  "supportCopied": { "message": "COPIÉ" },
+  "extensionName": { "message": "Ad Skipper for Twitch" },
+  "extensionDescription": {
+    "message": "Maintient la lecture des streams Twitch pendant les pubs grâce à un flux de secours sans pub ; sinon, coupe le son et masque la pub."
+  },
+
+  "popupLoading": { "message": "Chargement…" },
+  "optEnabled": { "message": "Activé" },
+  "optShowBanner": { "message": "Afficher le statut sur le lecteur" },
+  "optPrewarmHover": { "message": "Précharger le secours au survol d'un lien" },
+  "optDisableChannel": {
+    "message": "Désactiver sur $CHANNEL$",
+    "placeholders": { "channel": { "content": "$1", "example": "somechannel" } }
+  },
+  "linkRate": { "message": "★ Noter" },
+  "linkReportBug": { "message": "Signaler un bug" },
+  "rateTitle": { "message": "Vous aimez Ad Skipper ?" },
+  "rateText": { "message": "Une note rapide sur Firefox Add-ons aide d'autres spectateurs à le trouver." },
+  "rateCta": { "message": "★ Noter l'extension" },
+  "rateDismiss": { "message": "Non merci" },
+  "btnPreviewRate": { "message": "Aperçu de l'invite de note" },
+  "btnPreviewSupport": { "message": "Aperçu de l'invite de soutien" },
+  "supportNudgeTitle": {
+    "message": "🎉 $COUNT$ coupures pub évitées !",
+    "placeholders": { "count": { "content": "$1", "example": "50" } }
+  },
+  "supportNudgeText": {
+    "message": "Environ $MINUTES$ min de pubs en moins. Ad Skipper reste gratuit et sans pub. S'il vous est utile, pensez à un don unique.",
+    "placeholders": { "minutes": { "content": "$1", "example": "25" } }
+  },
+  "supportNudgeTextShort": { "message": "Ad Skipper reste gratuit et sans pub. S'il vous est utile, pensez à un don unique." },
+  "supportNudgeCta": { "message": "♥ Soutenir" },
+  "valueTitle": {
+    "message": "🛡️ $COUNT$ coupures pub évitées",
+    "placeholders": { "count": { "content": "$1", "example": "11" } }
+  },
+  "valueClean": {
+    "message": "$COUNT$ passées sans écran de masquage",
+    "placeholders": { "count": { "content": "$1", "example": "8" } }
+  },
+  "valueTime": {
+    "message": "~$MINUTES$ min de pubs en moins",
+    "placeholders": { "minutes": { "content": "$1", "example": "5" } }
+  },
+  "disabledListTitle": {
+    "message": "Chaînes désactivées ($COUNT$)",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "btnRemoveChannel": { "message": "Retirer" },
+  "btnRemoveChannelTitle": {
+    "message": "Réactiver $CHANNEL$",
+    "placeholders": { "channel": { "content": "$1", "example": "somechannel" } }
+  },
+  "btnResetStats": { "message": "Réinitialiser les stats" },
+  "msgStatsReset": { "message": "Stats réinitialisées." },
+  "logStatsLabel": { "message": "Stats" },
+  "advanced": { "message": "Avancé" },
+  "optDebug": { "message": "Journaux détaillés (pour les tests)" },
+  "btnDiagnose": { "message": "Tester les flux de secours" },
+  "btnDiagnoseRunning": { "message": "Test en cours…" },
+  "btnCopyLogs": { "message": "Copier les logs" },
+  "btnClearLogs": { "message": "Effacer" },
+  "btnClearConfirm": { "message": "Confirmer ?" },
+  "msgClearConfirm": { "message": "Cliquez à nouveau sous 3 s pour supprimer." },
+  "msgLogsCleared": { "message": "Logs effacés." },
+  "msgLogsCopied": {
+    "message": "$COUNT$ lignes copiées.",
+    "placeholders": { "count": { "content": "$1", "example": "120" } }
+  },
+
+  "statusStaleBackground": { "message": "Le script en arrière-plan utilise une ancienne version. Redémarrez Firefox, ou désactivez puis réactivez l'extension dans about:addons." },
+  "statusOff": { "message": "Désactivé" },
+  "statusWhitelisted": {
+    "message": "Désactivé sur cette chaîne : $CHANNEL$",
+    "placeholders": { "channel": { "content": "$1", "example": "somechannel" } }
+  },
+  "statusNoStream": { "message": "Aucun stream Twitch détecté dans cet onglet." },
+  "statusBackup": {
+    "message": "Pub : lecture sur un flux de secours ($QUALITY$, $SOURCE$)",
+    "placeholders": {
+      "quality": { "content": "$1", "example": "720p60" },
+      "source": { "content": "$2", "example": "embed" }
+    }
+  },
+  "statusHide": { "message": "Pub : aucun flux sans pub trouvé, la pub est coupée et masquée." },
+  "statusWatching": {
+    "message": "En cours : $CHANNEL$",
+    "placeholders": { "channel": { "content": "$1", "example": "somechannel" } }
+  },
+  "statusWatchingLastAd": {
+    "message": "En cours : $CHANNEL$ · dernière pub : $SECONDS$ s",
+    "placeholders": {
+      "channel": { "content": "$1", "example": "somechannel" },
+      "seconds": { "content": "$2", "example": "30" }
+    }
+  },
+
+  "statAdBreaks": { "message": "Coupures pub interceptées" },
+  "statBackupPolls": { "message": "Actualisations sur secours" },
+  "statHidePolls": { "message": "Actualisations masquées" },
+  "statMafSeen": { "message": "Signaux pub hors flux" },
+  "statCsaiBlocked": { "message": "Requêtes pub bloquées" },
+  "statPlaylistsSeen": { "message": "Playlists traitées" },
+
+  "diagNoResponse": { "message": "Le script en arrière-plan n'a pas répondu. Redémarrez Firefox, ou désactivez puis réactivez l'extension dans about:addons." },
+  "diagNoStream": { "message": "Aucun stream détecté dans cet onglet. Ouvrez un stream et rechargez la page." },
+  "diagError": {
+    "message": "Erreur : $ERROR$",
+    "placeholders": { "error": { "content": "$1" } }
+  },
+
+  "curtainTitle": { "message": "🛡️ Coupure pub" },
+  "curtainBackupFound": { "message": "Flux sans pub trouvé, retour du stream dans un instant…" },
+  "curtainCountdown": {
+    "message": "Aucun flux sans pub trouvé. La pub est lue en silence en arrière-plan ; retour dans environ $SECONDS$ s.",
+    "placeholders": { "seconds": { "content": "$1", "example": "25" } }
+  },
+  "curtainAlmostDone": { "message": "La pub est presque finie, retour du stream dans un instant…" },
+  "curtainNoEstimate": { "message": "Aucun flux sans pub trouvé. La pub est lue en silence en arrière-plan ; retour dès qu'elle se termine." },
+
+  "bannerBackup": {
+    "message": "🛡️ Pub ignorée · lecture via un flux de secours ($QUALITY$)",
+    "placeholders": { "quality": { "content": "$1", "example": "720p60" } }
+  },
+  "bannerEnded": {
+    "message": "✓ Coupure pub terminée ($SECONDS$ s)",
+    "placeholders": { "seconds": { "content": "$1", "example": "30" } }
+  },
+  "bannerMilestone": {
+    "message": "🎉 $COUNT$ coupures pub évitées · environ $MINUTES$ min de pubs en moins",
+    "placeholders": {
+      "count": { "content": "$1", "example": "10" },
+      "minutes": { "content": "$2", "example": "5" }
+    }
+  },
+  "bannerMilestoneShort": {
+    "message": "🎉 $COUNT$ coupures pub évitées",
+    "placeholders": { "count": { "content": "$1", "example": "10" } }
+  }
+}

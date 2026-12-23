@@ -26,6 +26,15 @@
     </div>
   </section>
 
+  <section id="supportPrompt" class="rate-prompt support-prompt" hidden>
+    <div id="supportNudgeTitle" class="rate-title"></div>
+    <div id="supportNudgeText" class="rate-text"></div>
+    <div class="rate-actions">
+      <a id="supportNudgeLink" class="rate-btn" href="https://github.com/sponsors/berkaymhc" target="_blank" rel="noopener noreferrer" data-i18n="supportNudgeCta"></a>
+      <button type="button" id="supportNudgeDismiss" class="rate-dismiss" data-i18n="rateDismiss"></button>
+    </div>
+  </section>
+
   <label class="row"><input type="checkbox" id="enabled"> <span data-i18n="optEnabled"></span></label>
   <label class="row"><input type="checkbox" id="showBanner"> <span data-i18n="optShowBanner"></span></label>
   <label class="row"><input type="checkbox" id="prewarmHover"> <span data-i18n="optPrewarmHover"></span></label>
@@ -38,14 +47,15 @@
 
   <details id="advanced">
     <summary data-i18n="advanced"></summary>
-    <label class="row"><input type="checkbox" id="debug"> <span data-i18n="optDebug"></span></label>
+    <label class="row" id="debugRow" hidden><input type="checkbox" id="debug"> <span data-i18n="optDebug"></span></label>
 
     <dl id="stats"></dl>
 
     <button id="resetStats" class="wide" data-i18n="btnResetStats"></button>
-    <button id="diagnose" class="wide" data-i18n="btnDiagnose"></button>
-    <pre id="diagResult"></pre>
+    <button id="diagnose" class="wide" hidden data-i18n="btnDiagnose"></button>
+    <pre id="diagResult" hidden></pre>
     <button id="previewRate" class="wide" hidden data-i18n="btnPreviewRate"></button>
+    <button id="previewSupport" class="wide" hidden data-i18n="btnPreviewSupport"></button>
 
     <div class="buttons">
       <button id="copyLogs" data-i18n="btnCopyLogs"></button>
@@ -54,7 +64,10 @@
   </details>
   <section class="support">
     <div class="support-title" data-i18n="supportTitle"></div>
-    <a id="patreon" class="patreon-btn" href="https://www.patreon.com/AdSkipper" target="_blank" rel="noopener noreferrer" data-i18n="supportPatreon"></a>
+    <div class="support-links">
+      <a id="githubSponsors" class="support-btn sponsors-btn" href="https://github.com/sponsors/berkaymhc" target="_blank" rel="noopener noreferrer" data-i18n="supportGithub"></a>
+      <a id="patreon" class="support-btn patreon-btn" href="https://www.patreon.com/AdSkipper" target="_blank" rel="noopener noreferrer" data-i18n="supportPatreon"></a>
+    </div>
     <div class="crypto-grid">
       <button class="crypto-btn" data-coin="ETH" data-network="ERC-20">ETH</button>
       <button class="crypto-btn" data-coin="SOL" data-network="Solana">SOL</button>

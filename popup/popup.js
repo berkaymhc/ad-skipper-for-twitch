@@ -9,20 +9,42 @@
   const SETTING_KEYS = ['enabled', 'showBanner', 'prewarmHover', 'debug'];
   let currentChannel = '';
 
+  // Geliştirici / test araçları yalnızca eklenti geçici olarak yüklendiğinde görünür.
+  let isDevInstall = false;
+  try {
+    if (browser.management && typeof browser.management.getSelf === 'function') {
+      const selfInfo = await browser.management.getSelf();
+      isDevInstall = !!(selfInfo && selfInfo.installType === 'development');
+    }
+  } catch (e) {
+    isDevInstall = false;
+  }
+  $('debugRow').hidden = !isDevInstall;
+
   // Puan hatırlatıcısı: banner açıkken oynatıcıda reklam sonrası bir kez sorulur;
   // bu kart, banner'ı hiç görmemiş kullanıcılar için yedektir. İkisi de aynı bayrağı kullanır.
   const RATE_AFTER_AD_BREAKS = 5;
-  let rateNudgeSeen = !!((await browser.storage.local.get({ rateNudgeSeen: false })).rateNudgeSeen);
+  const SUPPORT_AFTER_AD_BREAKS = 50;
+  const initFlags = await browser.storage.local.get({ rateNudgeSeen: false, supportNudgeSeen: false });
+  let rateNudgeSeen = !!initFlags.rateNudgeSeen;
+  let supportNudgeSeen = !!initFlags.supportNudgeSeen;
   let rateCardOpen = false; // kart şu an açık mı? (gerçek ya da önizleme)
   let ratePreview = false;
+  let supportCardOpen = false;
+  let supportPreview = false;
   let lastAdBreaks = 0;
   let lastCleanAdBreaks = 0;
+  let lastAdSeconds = 0;
   let lastShowBanner = true;
 
   browser.storage.onChanged.addListener((c) => {
     if (c.rateNudgeSeen) {
       rateNudgeSeen = !!c.rateNudgeSeen.newValue;
       updateRatePrompt();
+    }
+    if (c.supportNudgeSeen) {
+      supportNudgeSeen = !!c.supportNudgeSeen.newValue;
+      updateSupportPrompt();
     }
   });
 
@@ -34,6 +56,29 @@
       browser.storage.local.set({ rateNudgeSeen: true }).catch(() => {});
     }
     $('ratePrompt').hidden = !(rateCardOpen || ratePreview);
+  }
+
+  function updateSupportPrompt() {
+    if (!$('ratePrompt').hidden && !supportPreview) {
+      $('supportPrompt').hidden = true;
+      return;
+    }
+    if (!supportCardOpen && !supportPreview && !supportNudgeSeen && lastAdBreaks >= SUPPORT_AFTER_AD_BREAKS) {
+      supportCardOpen = true;
+      supportNudgeSeen = true;
+      browser.storage.local.set({ supportNudgeSeen: true }).catch(() => {});
+    }
+    const visible = supportCardOpen || supportPreview;
+    $('supportPrompt').hidden = !visible;
+    if (visible) {
+      const count = supportPreview ? Math.max(lastAdBreaks, SUPPORT_AFTER_AD_BREAKS) : lastAdBreaks;
+      const mins = Math.round(lastAdSeconds / 60);
+      const displayMins = supportPreview && mins < 1 ? 25 : mins;
+      $('supportNudgeTitle').textContent = t('supportNudgeTitle', [String(count)]);
+      $('supportNudgeText').textContent = displayMins >= 1
+        ? t('supportNudgeText', [String(displayMins)])
+        : t('supportNudgeTextShort');
+    }
   }
 
   // Devre dışı kanallar listesi (aç/kapa durumu yenilemelerde korunur).
@@ -110,8 +155,11 @@
       }
       $('version').textContent = 'v' + s.version;
       for (const k of SETTING_KEYS) $(k).checked = !!s.settings[k];
-      $('diagnose').hidden = !s.settings.debug; // teşhis çok sayıda istek atar: yalnızca hata ayıklamada
-      $('previewRate').hidden = !s.settings.debug; // hatırlatıcıyı beklemeden görmek için (yalnızca hata ayıklamada)
+      const showDevTools = isDevInstall && !!s.settings.debug;
+      $('diagnose').hidden = !showDevTools; // teşhis çok sayıda istek atar: yalnızca geçici kurulum + hata ayıklamada
+      $('diagResult').hidden = !showDevTools;
+      $('previewRate').hidden = !showDevTools; // hatırlatıcıyı beklemeden görmek için (yalnızca geçici kurulum + hata ayıklamada)
+      $('previewSupport').hidden = !showDevTools; // destek kartını beklemeden görmek için (yalnızca geçici kurulum + hata ayıklamada)
 
       const st = s.tabStatus;
       const box = $('status');
@@ -161,10 +209,12 @@
       lastAdBreaks = Number(s.stats.adBreaks) || 0;
       const cleanBreaks = Number(s.stats.cleanAdBreaks) || 0;
       lastCleanAdBreaks = cleanBreaks;
+      lastAdSeconds = Number(s.stats.adSeconds) || 0;
       updateRatePrompt();
+      updateSupportPrompt();
 
       // Kullanıcının kazandığı süre/değer özeti (veri yoksa görünmez).
-      const savedMins = Math.round((Number(s.stats.adSeconds) || 0) / 60);
+      const savedMins = Math.round(lastAdSeconds / 60);
       $('valueSummary').hidden = lastAdBreaks <= 0;
       if (lastAdBreaks > 0) {
         $('valueTitle').textContent = t('valueTitle', [String(lastAdBreaks)]);
@@ -324,10 +374,12 @@
     if (ratePreview) {
       ratePreview = false;
       updateRatePrompt();
+      updateSupportPrompt();
       return;
     }
     rateCardOpen = false;
     updateRatePrompt();
+    updateSupportPrompt();
   }
   $('rateDismiss').addEventListener('click', finishRatePrompt);
   $('rateLink').addEventListener('click', finishRatePrompt);
@@ -335,6 +387,23 @@
     ratePreview = true;
     updateRatePrompt();
     $('ratePrompt').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+
+  function finishSupportPrompt() {
+    if (supportPreview) {
+      supportPreview = false;
+      updateSupportPrompt();
+      return;
+    }
+    supportCardOpen = false;
+    updateSupportPrompt();
+  }
+  $('supportNudgeDismiss').addEventListener('click', finishSupportPrompt);
+  $('supportNudgeLink').addEventListener('click', finishSupportPrompt);
+  $('previewSupport').addEventListener('click', () => {
+    supportPreview = true;
+    updateSupportPrompt();
+    $('supportPrompt').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
 
   refresh();

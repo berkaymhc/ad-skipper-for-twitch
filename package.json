@@ -1,6 +1,6 @@
 {
   "name": "ttv-kesintisiz",
-  "version": "0.8.6",
+  "version": "0.8.7",
   "private": true,
   "license": "MIT",
   "description": "Firefox eklentisi: Twitch reklam arasında yayını reklamsız yedek akıştan oynatır.",
