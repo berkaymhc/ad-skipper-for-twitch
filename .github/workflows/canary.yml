@@ -1,0 +1,75 @@
+name: Twitch canary
+
+# Twitch'in oynatma akışında (GQL jetonu, Usher master, HLS playlist, segment CDN, reklam işaretleri)
+# bir şey değişti mi diye düzenli olarak canlı yayınlara karşı sınar.
+# Başarısız olursa "canary" etiketli bir issue açar -> GitHub e-posta / mobil bildirim gönderir.
+# Düzelince açık issue'yu yorumlayıp kapatır.
+
+on:
+  schedule:
+    - cron: '23 */6 * * *' # her 6 saatte bir (UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: twitch-canary
+  cancel-in-progress: false
+
+jobs:
+  canary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Canary çalıştır
+        id: canary
+        continue-on-error: true
+        run: node tools/canary/canary.js --json canary-report.json --summary canary-summary.md
+
+      - name: Özeti iş özetine ekle
+        if: always()
+        run: |
+          if [ -f canary-summary.md ]; then cat canary-summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Raporu artefakt olarak kaydet
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: canary-report
+          path: |
+            canary-report.json
+            canary-summary.md
+          retention-days: 14
+
+      - name: Başarısızlıkta issue aç / yorum ekle
+        if: steps.canary.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          body="$(cat canary-summary.md 2>/dev/null || echo 'Canary raporu üretilemedi.')"
+          body="$body"$'\n\n'"İş akışı: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          existing="$(gh issue list --label canary --state open --json number --jq '.[0].number')"
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create --title "Twitch canary başarısız ($(date -u +%Y-%m-%d))" --body "$body" --label canary
+          fi
+
+      - name: Düzelince issue'yu kapat
+        if: steps.canary.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          existing="$(gh issue list --label canary --state open --json number --jq '.[0].number')"
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "Canary tekrar başarılı: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID — kapatılıyor."
+            gh issue close "$existing"
+          fi
