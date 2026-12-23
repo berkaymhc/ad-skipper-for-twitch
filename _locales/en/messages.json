@@ -22,6 +22,11 @@
   },
   "linkRate": { "message": "★ Rate add-on" },
   "linkReportBug": { "message": "Report a bug" },
+  "rateTitle": { "message": "Enjoying Ad Skipper?" },
+  "rateText": { "message": "A quick rating on Firefox Add-ons helps other viewers find it." },
+  "rateCta": { "message": "★ Rate add-on" },
+  "rateDismiss": { "message": "No thanks" },
+  "btnPreviewRate": { "message": "Preview rating prompt" },
   "logStatsLabel": { "message": "Stats" },
   "advanced": { "message": "Advanced" },
   "optDebug": { "message": "Verbose logging (for testing)" },
@@ -94,5 +99,16 @@
   "bannerEnded": {
     "message": "✓ Ad break over ($SECONDS$ s)",
     "placeholders": { "seconds": { "content": "$1", "example": "30" } }
+  },
+  "bannerMilestone": {
+    "message": "🎉 $COUNT$ ad breaks skipped · about $MINUTES$ min of ads avoided",
+    "placeholders": {
+      "count": { "content": "$1", "example": "10" },
+      "minutes": { "content": "$2", "example": "5" }
+    }
+  },
+  "bannerMilestoneShort": {
+    "message": "🎉 $COUNT$ ad breaks skipped",
+    "placeholders": { "count": { "content": "$1", "example": "10" } }
   }
 }

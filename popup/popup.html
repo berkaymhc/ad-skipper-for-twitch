@@ -12,6 +12,15 @@
 
   <section id="status" class="status idle" data-i18n="popupLoading"></section>
 
+  <section id="ratePrompt" class="rate-prompt" hidden>
+    <div class="rate-title" data-i18n="rateTitle"></div>
+    <div class="rate-text" data-i18n="rateText"></div>
+    <div class="rate-actions">
+      <a id="rateLink" class="rate-btn" href="https://addons.mozilla.org/addon/ad-skipper-for-twitch/reviews/" target="_blank" rel="noopener noreferrer" data-i18n="rateCta"></a>
+      <button type="button" id="rateDismiss" class="rate-dismiss" data-i18n="rateDismiss"></button>
+    </div>
+  </section>
+
   <label class="row"><input type="checkbox" id="enabled"> <span data-i18n="optEnabled"></span></label>
   <label class="row"><input type="checkbox" id="showBanner"> <span data-i18n="optShowBanner"></span></label>
   <label class="row"><input type="checkbox" id="prewarmHover"> <span data-i18n="optPrewarmHover"></span></label>
@@ -25,6 +34,7 @@
 
     <button id="diagnose" class="wide" data-i18n="btnDiagnose"></button>
     <pre id="diagResult"></pre>
+    <button id="previewRate" class="wide" hidden data-i18n="btnPreviewRate"></button>
 
     <div class="buttons">
       <button id="copyLogs" data-i18n="btnCopyLogs"></button>

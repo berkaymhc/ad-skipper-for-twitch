@@ -19,6 +19,11 @@
   },
   "linkRate": { "message": "★ Puan ver" },
   "linkReportBug": { "message": "Sorun bildir" },
+  "rateTitle": { "message": "Ad Skipper işine yarıyor mu?" },
+  "rateText": { "message": "Firefox Add-ons'ta vereceğin kısa bir puan, diğer izleyicilerin eklentiyi bulmasına yardımcı olur." },
+  "rateCta": { "message": "★ Puan ver" },
+  "rateDismiss": { "message": "Gerek yok" },
+  "btnPreviewRate": { "message": "Puan hatırlatıcısını önizle" },
   "logStatsLabel": { "message": "İstatistik" },
   "advanced": { "message": "Gelişmiş" },
   "optDebug": { "message": "Ayrıntılı log (test için)" },
@@ -91,5 +96,16 @@
   "bannerEnded": {
     "message": "✓ Reklam arası bitti ($SECONDS$ sn)",
     "placeholders": { "seconds": { "content": "$1", "example": "30" } }
+  },
+  "bannerMilestone": {
+    "message": "🎉 $COUNT$ reklam arası atlandı · yaklaşık $MINUTES$ dk reklam izlemedin",
+    "placeholders": {
+      "count": { "content": "$1", "example": "10" },
+      "minutes": { "content": "$2", "example": "5" }
+    }
+  },
+  "bannerMilestoneShort": {
+    "message": "🎉 $COUNT$ reklam arası atlandı",
+    "placeholders": { "count": { "content": "$1", "example": "10" } }
   }
 }

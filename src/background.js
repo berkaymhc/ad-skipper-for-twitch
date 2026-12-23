@@ -90,7 +90,7 @@
     if (settings.debug) log('debug', msg, data);
   }
 
-  const stats = { adBreaks: 0, backupPolls: 0, hidePolls: 0, mafSeen: 0, csaiBlocked: 0, playlistsSeen: 0 };
+  const stats = { adBreaks: 0, cleanAdBreaks: 0, adSeconds: 0, backupPolls: 0, hidePolls: 0, mafSeen: 0, csaiBlocked: 0, playlistsSeen: 0 };
 
   // Log için etiket satırını kısalt: uzun jetonları ve URL sorgu kısımlarını gizle.
   function redactTag(line) {
@@ -135,6 +135,7 @@
         inAd: false,
         adStartedAt: 0,
         adIsPreroll: false,
+        adHadHide: false, // bu reklam aralığında en az bir kez perde/reklam gösterildi mi?
         seenTagIds: new Set(),
         cleanPolls: 0,
         session: null, // son ana master oturumu (nativeContainer için)
@@ -333,6 +334,7 @@
         log('info', 'Reklam sırasında master yeniden yüklendi: ' + channelName + ' (kazanan korunuyor: ' + (ch.winner ? candKey(ch.winner) : '-') + ')');
       } else {
         ch.inAd = false;
+        ch.adHadHide = false;
         ch.winner = null; // yeni oturum: önceki temiz aday geçerli olmayabilir
       }
       // Önceden ısıtılmış (ana oturumdan önce açılmış) oturumlar korunur: reklam bloğu başladığında
@@ -920,6 +922,7 @@
     ch.cleanPolls = 0;
     if (!ch.inAd) {
       ch.inAd = true;
+      ch.adHadHide = false;
       ch.warmMissLogged = false;
       ch.secondaryBackupLogged = false;
       ch.adStartedAt = Date.now();
@@ -1006,6 +1009,7 @@
     // gitmez ve DISCONTINUITY eklenir; ham null dönmek oynatıcıyı eski numaralara atardı.
     stats.hidePolls++;
     debug('Reklam yoklaması → perde: ' + ch.name + ' ' + info.variant.name + ' (' + (Date.now() - pollStarted) + ' ms, reklamSeg=' + a.adSegments + '/' + a.totalSegments + ', kazanan=' + (ch.winner ? candKey(ch.winner) : '-') + ')');
+    ch.adHadHide = true;
     updateAdEta(ch, parsed);
     notifyTab(info.tabId, { state: 'hide', channel: ch.name, preroll: ch.adIsPreroll, endsAt: ch.adEndsAt || 0 });
     const prevFirstV = info.vo.firstV;
@@ -1067,12 +1071,26 @@
   }
 
   function endAd(ch, info) {
-    const secs = Math.round((Date.now() - ch.adStartedAt) / 1000);
+    const secs = Math.max(0, Math.round((Date.now() - ch.adStartedAt) / 1000));
+    const clean = !ch.adHadHide; // perde hiç çıkmadı: reklam tamamen görünmez atlatıldı
     ch.inAd = false;
+    ch.adHadHide = false;
     ch.adPod = null;
     ch.adEndsAt = 0;
-    log('info', 'Reklam bitti: ' + ch.name + ' (' + secs + ' sn)');
-    notifyTab(info.tabId, { state: 'idle', channel: ch.name, endedAfter: secs });
+    stats.adSeconds += secs;
+    if (clean) stats.cleanAdBreaks++;
+    log('info', 'Reklam bitti: ' + ch.name + ' (' + secs + ' sn' + (clean ? '' : ', perdeli') + ')');
+    notifyTab(info.tabId, {
+      state: 'idle',
+      channel: ch.name,
+      endedAfter: secs,
+      adId: ch.adStartedAt,
+      endedAt: Date.now(),
+      clean,
+      adBreaks: stats.adBreaks,
+      cleanAdBreaks: stats.cleanAdBreaks,
+      adSeconds: Math.round(stats.adSeconds),
+    });
   }
 
   function onMediaRequest(details) {

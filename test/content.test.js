@@ -24,11 +24,18 @@ class FakeEl {
         delete this.style[k];
       },
     };
-    this.textContent = '';
+    this._text = '';
     this.id = '';
     this.className = '';
     this.dataset = {};
     this.offsetParent = {}; // görünür
+  }
+  get textContent() {
+    return this._text;
+  }
+  set textContent(v) {
+    this._text = String(v);
+    this.children = []; // gerçek DOM'daki gibi: metin atamak alt düğümleri temizler
   }
   setAttribute(k, v) {
     this.attrs[k] = v;
@@ -143,11 +150,20 @@ function boot(options = {}) {
   const reports = [];
   const msgListeners = [];
   const storageListeners = [];
-  const initialStorage = Object.assign({ enabled: true }, options.storage || {});
+  const storageData = Object.assign({ enabled: true }, options.storage || {});
   const browser = {
     i18n: { getMessage: (k) => k },
     storage: {
-      local: { get: async (d) => Object.assign({}, d, initialStorage) },
+      local: {
+        get: async (d) => {
+          const out = {};
+          for (const k of Object.keys(d || {})) out[k] = k in storageData ? storageData[k] : d[k];
+          return out;
+        },
+        set: async (obj) => {
+          Object.assign(storageData, obj);
+        },
+      },
       onChanged: { addListener: (fn) => storageListeners.push(fn) },
     },
     runtime: {
@@ -189,6 +205,7 @@ function boot(options = {}) {
     player,
     main,
     reports,
+    storage: storageData,
     send: (msg) => {
       for (const fn of msgListeners) fn(msg);
     },
@@ -465,4 +482,73 @@ test('whitelisted kanalda perde açılmaz, overlay videosuna dokunulmaz, boşluk
   assert.strictEqual(h.curtain(), null, 'beyaz listede perde açılmamalı');
   assert.strictEqual(h.main.muted, false);
   assert.strictEqual(h.main.currentTime, 10, 'beyaz listede boşluk atlatıcı çalışmamalı');
+});
+
+// ---------- Reklam sonrası puan isteği ve kilometre taşları ----------
+test('puan isteği: 5. perdesiz atlatmadan sonra bannerda bir kez çıkar, rateNudgeSeen kaydedilir', async () => {
+  const h = boot();
+  await h.clock.advance(1000);
+  for (let i = 1; i <= 4; i++) {
+    h.status('idle', { endedAfter: 30, adId: i, endedAt: h.clock.now(), clean: true, adBreaks: i, cleanAdBreaks: i, adSeconds: i * 30 });
+    await h.clock.advance(50);
+  }
+  const el = h.banner();
+  assert.ok(el);
+  assert.strictEqual(h.storage.rateNudgeSeen, undefined, '4 atlatmada henüz istek yok');
+  assert.strictEqual(el.children.length, 0);
+
+  h.status('idle', { endedAfter: 30, adId: 5, endedAt: h.clock.now(), clean: true, adBreaks: 5, cleanAdBreaks: 5, adSeconds: 150 });
+  await h.clock.advance(50);
+  assert.strictEqual(h.storage.rateNudgeSeen, true, 'gösterildi işaretlenmeli');
+  assert.strictEqual(el.style.pointerEvents, 'auto');
+  const [txt, link, close] = el.children;
+  assert.strictEqual(txt.textContent, 'bannerEnded');
+  assert.strictEqual(link.tagName, 'A');
+  assert.strictEqual(link.href, 'https://addons.mozilla.org/addon/ad-skipper-for-twitch/reviews/');
+  assert.strictEqual(link.textContent, 'rateCta');
+  assert.strictEqual(close.textContent, '×');
+
+  // Süre dolunca görünmez olmalı ve tıklamaları engellememeli.
+  await h.clock.advance(9000);
+  assert.strictEqual(el.style.opacity, '0');
+  assert.strictEqual(el.style.pointerEvents, 'none');
+
+  // Sonraki temiz atlatmada bir daha puan isteği gelmez; normal "bitti" etiketi çıkar.
+  h.status('idle', { endedAfter: 30, adId: 6, endedAt: h.clock.now(), clean: true, adBreaks: 6, cleanAdBreaks: 6, adSeconds: 180 });
+  await h.clock.advance(50);
+  assert.strictEqual(el.children.length, 0);
+  assert.strictEqual(el.textContent, 'bannerEnded');
+});
+
+test('puan isteği: perde çıkan (clean=false) reklam bitişinde gösterilmez', async () => {
+  const h = boot();
+  await h.clock.advance(1000);
+  h.status('idle', { endedAfter: 30, adId: 11, endedAt: h.clock.now(), clean: false, adBreaks: 7, cleanAdBreaks: 5, adSeconds: 200 });
+  await h.clock.advance(50);
+  assert.strictEqual(h.storage.rateNudgeSeen, undefined);
+  assert.strictEqual(h.banner().children.length, 0);
+  assert.strictEqual(h.banner().textContent, 'bannerEnded');
+});
+
+test('kilometre taşı: 10. reklam arasından sonra kutlama etiketi gösterilir, aynı bitiş tekrarı tetiklemez', async () => {
+  const h = boot();
+  await h.clock.advance(1000);
+  const st = { endedAfter: 30, adId: 21, endedAt: h.clock.now(), clean: false, adBreaks: 10, cleanAdBreaks: 2, adSeconds: 295 };
+  h.status('idle', st);
+  await h.clock.advance(50);
+  assert.strictEqual(h.banner().textContent, 'bannerMilestone');
+  assert.strictEqual(h.banner().style.borderLeft, '4px solid #f5a623');
+
+  h.status('idle', st);
+  await h.clock.advance(50);
+  assert.strictEqual(h.banner().textContent, 'bannerEnded', 'aynı reklam bitişi kutlamayı tekrar tetiklememeli');
+});
+
+test('eski reklam bitişi (15 sn+) puan isteğini veya kutlamayı tetiklemez', async () => {
+  const h = boot();
+  await h.clock.advance(1000);
+  h.status('idle', { endedAfter: 30, adId: 31, endedAt: h.clock.now() - 20000, clean: true, adBreaks: 10, cleanAdBreaks: 5, adSeconds: 300 });
+  await h.clock.advance(50);
+  assert.strictEqual(h.storage.rateNudgeSeen, undefined);
+  assert.strictEqual(h.banner().textContent, 'bannerEnded');
 });

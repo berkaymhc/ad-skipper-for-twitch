@@ -9,6 +9,28 @@
   const SETTING_KEYS = ['enabled', 'showBanner', 'prewarmHover', 'debug'];
   let currentChannel = '';
 
+  // Puan hatırlatıcısı: banner açıkken oynatıcıda reklam sonrası bir kez sorulur;
+  // bu kart, banner'ı hiç görmemiş kullanıcılar için yedektir. İkisi de aynı bayrağı kullanır.
+  const RATE_AFTER_AD_BREAKS = 5;
+  let rateNudgeSeen = !!((await browser.storage.local.get({ rateNudgeSeen: false })).rateNudgeSeen);
+  let rateCardOpen = false; // kart şu an açık mı? (gerçek ya da önizleme)
+  let ratePreview = false;
+  let lastAdBreaks = 0;
+
+  browser.storage.onChanged.addListener((c) => {
+    if (c.rateNudgeSeen) rateNudgeSeen = !!c.rateNudgeSeen.newValue;
+  });
+
+  function updateRatePrompt() {
+    if (!rateCardOpen && !ratePreview && !rateNudgeSeen && lastAdBreaks >= RATE_AFTER_AD_BREAKS) {
+      // İlk gösterimde "gösterildi" işaretlenir: bir daha asla (sessizce kapansa bile) gösterilmez.
+      rateCardOpen = true;
+      rateNudgeSeen = true;
+      browser.storage.local.set({ rateNudgeSeen: true }).catch(() => {});
+    }
+    $('ratePrompt').hidden = !(rateCardOpen || ratePreview);
+  }
+
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
   const tabId = tab ? tab.id : -1;
 
@@ -26,6 +48,7 @@
       $('version').textContent = 'v' + s.version;
       for (const k of SETTING_KEYS) $(k).checked = !!s.settings[k];
       $('diagnose').hidden = !s.settings.debug; // teşhis çok sayıda istek atar: yalnızca hata ayıklamada
+      $('previewRate').hidden = !s.settings.debug; // hatırlatıcıyı beklemeden görmek için (yalnızca hata ayıklamada)
 
       const st = s.tabStatus;
       const box = $('status');
@@ -69,6 +92,8 @@
         dd.textContent = s.stats[k];
         $('stats').append(dt, dd);
       }
+      lastAdBreaks = Number(s.stats.adBreaks) || 0;
+      updateRatePrompt();
     } catch (e) {
       currentChannel = '';
       $('channelRow').hidden = true;
@@ -178,6 +203,25 @@
       $('clearLogs').textContent = t('btnClearLogs');
       $('msg').textContent = t('diagError', [String(e && e.message ? e.message : e)]);
     }
+  });
+
+  // Puan hatırlatıcısı: "Gerek yok" ya da bağlantıya tıklama kartı kapatır.
+  // Gerçek kart açıldığı anda "gösterildi" işaretlendiği için bir daha çıkmaz; önizleme kalıcı değildir.
+  function finishRatePrompt() {
+    if (ratePreview) {
+      ratePreview = false;
+      updateRatePrompt();
+      return;
+    }
+    rateCardOpen = false;
+    updateRatePrompt();
+  }
+  $('rateDismiss').addEventListener('click', finishRatePrompt);
+  $('rateLink').addEventListener('click', finishRatePrompt);
+  $('previewRate').addEventListener('click', () => {
+    ratePreview = true;
+    updateRatePrompt();
+    $('ratePrompt').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
 
   refresh();
