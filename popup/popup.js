@@ -16,6 +16,8 @@
   let rateCardOpen = false; // kart şu an açık mı? (gerçek ya da önizleme)
   let ratePreview = false;
   let lastAdBreaks = 0;
+  let lastCleanAdBreaks = 0;
+  let lastShowBanner = true;
 
   browser.storage.onChanged.addListener((c) => {
     if (c.rateNudgeSeen) {
@@ -25,7 +27,7 @@
   });
 
   function updateRatePrompt() {
-    if (!rateCardOpen && !ratePreview && !rateNudgeSeen && lastAdBreaks >= RATE_AFTER_AD_BREAKS) {
+    if (!rateCardOpen && !ratePreview && !rateNudgeSeen && !lastShowBanner && lastCleanAdBreaks >= RATE_AFTER_AD_BREAKS) {
       // İlk gösterimde "gösterildi" işaretlenir: bir daha asla (sessizce kapansa bile) gösterilmez.
       rateCardOpen = true;
       rateNudgeSeen = true;
@@ -155,11 +157,13 @@
         dd.textContent = s.stats[k];
         $('stats').append(dt, dd);
       }
+      lastShowBanner = !!s.settings.showBanner;
       lastAdBreaks = Number(s.stats.adBreaks) || 0;
+      const cleanBreaks = Number(s.stats.cleanAdBreaks) || 0;
+      lastCleanAdBreaks = cleanBreaks;
       updateRatePrompt();
 
       // Kullanıcının kazandığı süre/değer özeti (veri yoksa görünmez).
-      const cleanBreaks = Number(s.stats.cleanAdBreaks) || 0;
       const savedMins = Math.round((Number(s.stats.adSeconds) || 0) / 60);
       $('valueSummary').hidden = lastAdBreaks <= 0;
       if (lastAdBreaks > 0) {
