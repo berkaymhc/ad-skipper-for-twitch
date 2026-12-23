@@ -1,6 +1,6 @@
-# AMO Listing — Ad Skipper for Twitch (v0.8.5)
+# AMO Listing — Ad Skipper for Twitch (v0.8.6)
 
-_Son güncelleme / Last updated: 22 Aralık 2026_
+_Son güncelleme / Last updated: 23 Aralık 2026_
 
 ---
 
@@ -26,8 +26,10 @@ Saha testi: 50 kanal açılışında eklentisiz tarayıcı 10 görünür reklam 
 - Kanal bağlantısının üzerine gelince ve yayın başlamadan hemen önce yedek oturumları önceden açma; yayın başındaki reklamlar anında atlanır
 - Reklamsız yedek yoksa: sesi kapatıp oynatıcıyı geri sayımlı bir perdeyle kapatma
 - Twitch sekmelerinde yayın dışı reklam isteklerini (amazon-adsystem / media-amazon) engelleme
-- Kanal bazlı beyaz liste: popup'tan "Disable on <kanal>" ile istediğiniz kanalda eklentiyi kapatma
-- Kalıcı istatistikler: yakalanan reklam araları, yedek akış ve perde sayıları tarayıcı yeniden başlasa da korunur
+- Kanal bazlı beyaz liste: popup'tan "Disable on <kanal>" ile istediğiniz kanalda eklentiyi kapatma; devre dışı kanalları popup'tan görüp tek tıkla kaldırma
+- Popup'ta kazanılan süre özeti: kaç reklam arasının atlandığı, kaçının görünmeden geçtiği ve yaklaşık kaç dakika reklam izlemediğiniz
+- Kalıcı istatistikler: yakalanan reklam araları, yedek akış ve perde sayıları tarayıcı yeniden başlasa da korunur; "İstatistikleri sıfırla" ile temizlenebilir
+- Reklam sonrası tek seferlik puan hatırlatıcısı (yalnızca perde çıkmadan atlatılan aralıklarda) ve 10/50/100... reklam arasında küçük kutlama bildirimleri
 - Firefox for Android desteği (m.twitch.tv dahil) ve mobil için uyarlanmış popup
 - "Logları kopyala" ile tanı kaydı paylaşma (hata ayıklama varsayılan olarak kapalı)
 - İngilizce ve Türkçe arayüz
@@ -88,8 +90,10 @@ Features:
 - Pre-opens backup sessions when you hover a channel link and briefly before a stream starts, so ads at stream start are skipped instantly
 - When no ad-free backup exists: mutes the audio and covers the player with a countdown curtain
 - Blocks out-of-stream ad requests (amazon-adsystem / media-amazon) inside Twitch tabs
-- Per-channel whitelist: turn the extension off for a channel from the popup ("Disable on <channel>")
-- Persistent stats: ad breaks caught and backup/curtain counts survive browser restarts
+- Per-channel whitelist: turn the extension off for a channel from the popup ("Disable on <channel>") and manage disabled channels (expand the list, remove any channel) from the popup
+- Popup value summary: how many ad breaks were skipped, how many without a curtain, and roughly how many minutes of ads you avoided
+- Persistent stats: ad breaks caught and backup/curtain counts survive browser restarts; a two-click "Reset stats" button clears them
+- One-time rating nudge after clean skips (only when no curtain appeared) and small milestone banners at 10/50/100... ad breaks
 - Firefox for Android support (including m.twitch.tv) with a responsive popup
 - "Copy logs" button in the popup for diagnostics (debug is off by default)
 - English and Turkish interface
@@ -131,11 +135,12 @@ ad blocker, streaming, twitch
 License: MIT License
 Source code: https://github.com/berkaymhc/ad-skipper-for-twitch
 
-Manifest V2, Firefox desktop + Android, v0.8.5. Source is readable (not minified or obfuscated); no build step is required. The extension collects no data (manifest declares data_collection_permissions: none) and has no remote server of its own; it only contacts Twitch (gql.twitch.tv for playback access tokens; usher.ttvnw.net and Twitch video CDNs for playlists).
+Manifest V2, Firefox desktop + Android, v0.8.6. Source is readable (not minified or obfuscated); no build step is required. The extension collects no data (manifest declares data_collection_permissions: none) and has no remote server of its own; it only contacts Twitch (gql.twitch.tv for playback access tokens; usher.ttvnw.net and Twitch video CDNs for playlists). User clicks on the rating link open the AMO reviews page in a new tab.
 
 Changes since 0.8.3:
 - 0.8.4: m.twitch.tv content-script support and responsive popup for Firefox for Android; per-channel whitelist toggle ("Disable on <channel>") in the popup; persistent lifetime stats (savedStats); per-tab memory cleanup on tab close; fixed a curtain-stuck bug when the status label was disabled; added Rate / Report a bug links in the popup.
 - 0.8.5: fixed the per-channel checkbox appearing empty in the popup when no Twitch stream is active in the tab (added [hidden] { display: none !important; } in popup/popup.css).
+- 0.8.6: added a one-time post-ad rating nudge in the player banner after 5 curtain-free skips (with a dismiss button; shown once via storage.local flag rateNudgeSeen) and a matching fallback card in the popup after 5 ad breaks (previewable from Advanced when debug logging is on); added milestone banners at 10/50/100/... ad breaks with time avoided; added persistent cleanAdBreaks and adSeconds stats; added a popup value summary; added an expandable disabled-channels list with one-click remove; added a two-click "Reset stats" button (background resetStats message); enlarged touch targets for the rating link/close button and added coarse-pointer popup styles. No new permissions, no new network requests.
 
 Permissions:
 - webRequest + webRequestBlocking: intercept and rewrite Twitch HLS playlists, and delay/block ad requests.
@@ -150,3 +155,5 @@ How to test:
 3. Open the popup, expand "Advanced" and click "Copy logs" to see what happened. Verbose logging is off by default; basic events are always logged.
 4. Hover a channel link / open a channel to see backup sessions being pre-opened (visible in logs).
 5. Open a live stream and open the popup: the 4th checkbox "Disable on <channel>" appears. Open the popup on a tab with no active stream: only 3 checkboxes appear.
+6. In the popup, disabled channels are listed under "Disabled channels (N)"; expand the list and click Remove to re-enable one. With debug logging enabled, Advanced shows "Reset stats" (click twice within 3 seconds) and "Preview rating prompt" (shows the rating card without setting rateNudgeSeen).
+7. Watch stream activity or use the popup stats: after 5 curtain-free skips the player banner shows "★ Rate add-on" once next to "Ad break over"; after 10/50/100... ad breaks a milestone banner shows the breaks skipped and approximate minutes of ads avoided.

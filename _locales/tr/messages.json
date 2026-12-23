@@ -24,6 +24,29 @@
   "rateCta": { "message": "★ Puan ver" },
   "rateDismiss": { "message": "Gerek yok" },
   "btnPreviewRate": { "message": "Puan hatırlatıcısını önizle" },
+  "valueTitle": {
+    "message": "🛡️ $COUNT$ reklam arası atlandı",
+    "placeholders": { "count": { "content": "$1", "example": "11" } }
+  },
+  "valueClean": {
+    "message": "$COUNT$ tanesi görünmeden atlandı",
+    "placeholders": { "count": { "content": "$1", "example": "8" } }
+  },
+  "valueTime": {
+    "message": "~$MINUTES$ dk reklam izlemedin",
+    "placeholders": { "minutes": { "content": "$1", "example": "5" } }
+  },
+  "disabledListTitle": {
+    "message": "Devre dışı kanallar ($COUNT$)",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "btnRemoveChannel": { "message": "Kaldır" },
+  "btnRemoveChannelTitle": {
+    "message": "$CHANNEL$ kanalını yeniden etkinleştir",
+    "placeholders": { "channel": { "content": "$1", "example": "somechannel" } }
+  },
+  "btnResetStats": { "message": "İstatistikleri sıfırla" },
+  "msgStatsReset": { "message": "İstatistikler sıfırlandı." },
   "logStatsLabel": { "message": "İstatistik" },
   "advanced": { "message": "Gelişmiş" },
   "optDebug": { "message": "Ayrıntılı log (test için)" },

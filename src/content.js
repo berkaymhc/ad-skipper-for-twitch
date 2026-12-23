@@ -88,7 +88,7 @@
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.textContent = t('rateCta');
-    link.style.cssText = 'color:#fff;font-weight:700;margin-left:6px;text-decoration:underline;text-underline-offset:2px;';
+    link.style.cssText = 'display:inline-block;color:#fff;font-weight:700;margin:-4px 0 -4px 6px;padding:4px 2px;text-decoration:underline;text-underline-offset:2px;';
     link.addEventListener('click', (ev) => {
       ev.stopPropagation();
       hideBanner();
@@ -98,7 +98,7 @@
     close.textContent = '×';
     close.title = t('rateDismiss');
     close.setAttribute('aria-label', t('rateDismiss'));
-    close.style.cssText = 'background:transparent;border:0;color:#fff;font:inherit;font-size:15px;line-height:1;padding:0 2px 0 8px;margin:0;cursor:pointer;opacity:.75;';
+    close.style.cssText = 'background:transparent;border:0;color:#fff;font:inherit;font-size:16px;line-height:1;margin:-4px -4px -4px 4px;padding:4px;cursor:pointer;opacity:.75;';
     close.addEventListener('click', (ev) => {
       ev.stopPropagation();
       hideBanner();

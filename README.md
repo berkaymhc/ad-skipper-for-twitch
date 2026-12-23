@@ -35,7 +35,10 @@
 - **Pre-warms backup sessions.** A backup session is opened when you hover a channel link, and the remaining sessions are opened as the stream loads. Ads that would otherwise hit at stream start are often skipped before they begin.
 - **Falls back to a curtain.** If every backup still contains the same ad, the extension leaves the ad segments alone (removing them makes the player think the stream ended), mutes the video and covers the player with a dark countdown curtain until the stream returns.
 - **Blocks out-of-stream ad requests.** Ads served outside the video playlist (`amazon-adsystem.com`, `media-amazon.com`) are blocked inside Twitch tabs.
-- **No account, no tracking, no proxy, no server.** Settings and diagnostic logs stay in your browser. The extension only talks to Twitch's own servers.
+- **Shows what you saved.** The popup summarises skipped ad breaks, how many were skipped without a curtain and roughly how many minutes of ads you avoided. Small milestone banners celebrate every 10/50/100… skipped breaks.
+- **One-time rating nudge.** After 5 curtain-free skips the status label offers a single “★ Rate add-on” link (with a dismiss button), or the popup shows the same card once if the label is off. Never shown again after it has appeared once.
+- **Per-channel control.** Disable the add-on on a channel from the popup, review disabled channels in an expandable list and re-enable any of them with one click. A two-click “Reset stats” button clears the local counters.
+- **No account, no tracking, no proxy, no server.** Settings, whitelist, stats and diagnostic logs stay in your browser. The extension only talks to Twitch's own servers.
 - **Firefox desktop + Android.** The interface is available in English and Turkish.
 
 ## How it works
@@ -83,7 +86,11 @@ Yes — AI coding assistants were used during development. Every change is teste
 
 | Popup — backup stream active | Popup — advanced diagnostics |
 | --- | --- |
-| <img src="docs/images/popup.png" width="330" alt="Popup showing a backup stream during an ad break"> | <img src="docs/images/popup-advanced.png" width="330" alt="Popup advanced view with ad-break counters and Copy logs"> |
+| <img src="docs/images/popup.png" width="330" alt="Popup showing a backup stream, time-saved summary and disabled channels list"> | <img src="docs/images/popup-advanced.png" width="330" alt="Popup advanced view with ad-break counters, Reset stats and Copy logs"> |
+
+| One-time rating prompt in the popup | One-time rating nudge on the player |
+| --- | --- |
+| <img src="docs/images/rating-prompt.png" width="250" alt="One-time rating prompt card in the popup after several ad breaks"> | <img src="docs/images/rating-banner.png" width="440" alt="Player status label with a Rate add-on link after an ad break ends"> |
 
 | No clean backup: muted ad behind a curtain | Private by design |
 | --- | --- |
@@ -143,7 +150,7 @@ A temporary add-on is removed when Firefox closes. For normal use, install the s
 | Permission | Why it is needed |
 | --- | --- |
 | `webRequest`, `webRequestBlocking` | Read and rewrite Twitch HLS playlists; block ad requests. |
-| `storage` | Save settings and a local diagnostic log. |
+| `storage` | Save settings, the per-channel whitelist, persistent stats and a local diagnostic log. |
 | `clipboardWrite` | “Copy logs” in the popup and copying wallet addresses in the support section. |
 | `*.twitch.tv`, `*.ttvnw.net`, `*.live-video.net` | Fetch playback tokens, master playlists and media playlists from Twitch. |
 | `*.amazon-adsystem.com`, `*.media-amazon.com` | Block out-of-stream ad requests inside Twitch tabs. |
@@ -166,17 +173,20 @@ Requirements: Node.js and npm; Firefox for manual testing. The test harness is W
 
 ```sh
 npm install
-npm test          # unit + integration tests (70 tests)
+npm test          # unit + integration tests (74 tests)
 npm run lint      # Mozilla web-ext lint
+npm run canary    # check live Twitch playback endpoints (GQL token, Usher master, playlist, segment)
 npm run build     # writes web-ext-artifacts/ad_skipper_for_twitch-<version>.zip
 npm start         # opens a temporary Firefox profile with the extension loaded
 ```
 
 `npm run build` is the package to upload to AMO. `docs/`, `test/`, `tools/`, `store/` and development files are excluded from the built extension.
 
+The GitHub Actions workflow `.github/workflows/canary.yml` runs the same canary every 6 hours (and on manual dispatch). If a Twitch change breaks tokens, master/media playlists or segment fetching, it opens a `canary`-labelled issue with the report; when the check passes again it comments and closes the issue.
+
 ### How it was built and tested
 
-Development was AI-assisted, and every change was verified against real Twitch streams: 70 unit/integration tests (`npm test`), Mozilla `web-ext lint` (0 errors/warnings), and the Selenium/Firefox field-test harness under `tools/harness/` that records the extension log, player state and side-by-side screenshots (see the field test above). The shipped code is plain, unminified JavaScript.
+Development was AI-assisted, and every change was verified against real Twitch streams: 74 unit/integration tests (`npm test`), Mozilla `web-ext lint` (0 errors/warnings), and the Selenium/Firefox field-test harness under `tools/harness/` that records the extension log, player state and side-by-side screenshots (see the field test above). The shipped code is plain, unminified JavaScript.
 
 ### Project layout
 
@@ -193,6 +203,7 @@ Development was AI-assisted, and every change was verified against real Twitch s
 | `_locales/` | English and Turkish strings. |
 | `test/` | Node test suite. |
 | `tools/harness/` | Selenium/Firefox field-test harness. |
+| `tools/canary/` | Live Twitch compatibility canary (run by `.github/workflows/canary.yml`). |
 | `tools/disabled/` | Archived experimental modules that are **not** shipped. |
 | `store/` | AMO listing text, privacy policy and release notes. |
 

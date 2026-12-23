@@ -12,6 +12,11 @@
 
   <section id="status" class="status idle" data-i18n="popupLoading"></section>
 
+  <section id="valueSummary" class="value-summary" hidden>
+    <div id="valueTitle" class="value-title"></div>
+    <div id="valueDetail" class="value-detail"></div>
+  </section>
+
   <section id="ratePrompt" class="rate-prompt" hidden>
     <div class="rate-title" data-i18n="rateTitle"></div>
     <div class="rate-text" data-i18n="rateText"></div>
@@ -26,12 +31,18 @@
   <label class="row"><input type="checkbox" id="prewarmHover"> <span data-i18n="optPrewarmHover"></span></label>
   <label class="row" id="channelRow" hidden><input type="checkbox" id="channelDisabled"> <span id="channelDisabledLabel"></span></label>
 
+  <section id="blockedSection" class="blocked" hidden>
+    <button type="button" id="blockedToggle" class="blocked-toggle" aria-expanded="false"><span id="blockedLabel"></span></button>
+    <ul id="blockedList" class="blocked-list" hidden></ul>
+  </section>
+
   <details id="advanced">
     <summary data-i18n="advanced"></summary>
     <label class="row"><input type="checkbox" id="debug"> <span data-i18n="optDebug"></span></label>
 
     <dl id="stats"></dl>
 
+    <button id="resetStats" class="wide" data-i18n="btnResetStats"></button>
     <button id="diagnose" class="wide" data-i18n="btnDiagnose"></button>
     <pre id="diagResult"></pre>
     <button id="previewRate" class="wide" hidden data-i18n="btnPreviewRate"></button>

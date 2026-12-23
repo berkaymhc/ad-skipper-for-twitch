@@ -18,7 +18,10 @@
   let lastAdBreaks = 0;
 
   browser.storage.onChanged.addListener((c) => {
-    if (c.rateNudgeSeen) rateNudgeSeen = !!c.rateNudgeSeen.newValue;
+    if (c.rateNudgeSeen) {
+      rateNudgeSeen = !!c.rateNudgeSeen.newValue;
+      updateRatePrompt();
+    }
   });
 
   function updateRatePrompt() {
@@ -29,6 +32,64 @@
       browser.storage.local.set({ rateNudgeSeen: true }).catch(() => {});
     }
     $('ratePrompt').hidden = !(rateCardOpen || ratePreview);
+  }
+
+  // Devre dışı kanallar listesi (aç/kapa durumu yenilemelerde korunur).
+  let blockedOpen = false;
+  let blockedSig = '';
+  function applyBlockedUi() {
+    $('blockedToggle').setAttribute('aria-expanded', blockedOpen ? 'true' : 'false');
+    $('blockedList').hidden = !blockedOpen;
+  }
+  function renderBlockedChannels(list) {
+    const arr = list || [];
+    $('blockedSection').hidden = arr.length === 0;
+    if (!arr.length) {
+      blockedOpen = false;
+      if (blockedSig !== '') {
+        blockedSig = '';
+        $('blockedList').textContent = '';
+      }
+      applyBlockedUi();
+      return;
+    }
+    $('blockedLabel').textContent = t('disabledListTitle', [String(arr.length)]);
+    const sig = arr.join('\n');
+    if (sig !== blockedSig) {
+      blockedSig = sig;
+      const ul = $('blockedList');
+      ul.textContent = '';
+      for (const ch of arr) {
+        const li = document.createElement('li');
+        li.className = 'blocked-item';
+        const name = document.createElement('span');
+        name.className = 'blocked-name';
+        name.textContent = ch;
+        name.title = ch;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'blocked-remove';
+        btn.textContent = t('btnRemoveChannel');
+        const label = t('btnRemoveChannelTitle', [ch]);
+        btn.title = label;
+        btn.setAttribute('aria-label', label);
+        btn.addEventListener('click', async () => {
+          try {
+            const stored = await browser.storage.local.get({ disabledChannels: [] });
+            const next = (Array.isArray(stored.disabledChannels) ? stored.disabledChannels : [])
+              .map((c) => String(c).toLowerCase())
+              .filter((c) => c && c !== ch);
+            await browser.storage.local.set({ disabledChannels: Array.from(new Set(next)) });
+            refresh();
+          } catch (err) {
+            $('msg').textContent = String(err && err.message ? err.message : err);
+          }
+        });
+        li.append(name, btn);
+        ul.append(li);
+      }
+    }
+    applyBlockedUi();
   }
 
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
@@ -62,14 +123,16 @@
         ? t('statusWatchingLastAd', [String(st.channel), String(st.endedAfter)])
         : t('statusWatching', [String(st.channel)]);
 
+      const disabledAll = Array.isArray(s.settings.disabledChannels)
+        ? Array.from(new Set(s.settings.disabledChannels.map((c) => String(c).toLowerCase()).filter(Boolean)))
+        : [];
+      renderBlockedChannels(disabledAll);
+
       const channelRow = $('channelRow');
       if (s.settings.enabled && st && st.channel) {
         currentChannel = String(st.channel).toLowerCase();
-        const disabledList = Array.isArray(s.settings.disabledChannels)
-          ? s.settings.disabledChannels.map((c) => String(c).toLowerCase())
-          : [];
         $('channelDisabledLabel').textContent = t('optDisableChannel', [String(st.channel)]);
-        $('channelDisabled').checked = disabledList.includes(currentChannel);
+        $('channelDisabled').checked = disabledAll.includes(currentChannel);
         channelRow.hidden = false;
       } else {
         currentChannel = '';
@@ -94,6 +157,19 @@
       }
       lastAdBreaks = Number(s.stats.adBreaks) || 0;
       updateRatePrompt();
+
+      // Kullanıcının kazandığı süre/değer özeti (veri yoksa görünmez).
+      const cleanBreaks = Number(s.stats.cleanAdBreaks) || 0;
+      const savedMins = Math.round((Number(s.stats.adSeconds) || 0) / 60);
+      $('valueSummary').hidden = lastAdBreaks <= 0;
+      if (lastAdBreaks > 0) {
+        $('valueTitle').textContent = t('valueTitle', [String(lastAdBreaks)]);
+        const parts = [];
+        if (cleanBreaks > 0) parts.push(t('valueClean', [String(cleanBreaks)]));
+        if (savedMins >= 1) parts.push(t('valueTime', [String(savedMins)]));
+        $('valueDetail').textContent = parts.join(' · ');
+        $('valueDetail').hidden = parts.length === 0;
+      }
     } catch (e) {
       currentChannel = '';
       $('channelRow').hidden = true;
@@ -128,6 +204,11 @@
     } catch (err) {
       $('msg').textContent = String(err && err.message ? err.message : err);
     }
+  });
+
+  $('blockedToggle').addEventListener('click', () => {
+    blockedOpen = !blockedOpen;
+    applyBlockedUi();
   });
 
   $('copyLogs').addEventListener('click', async () => {
@@ -201,6 +282,34 @@
       $('msg').textContent = t('msgLogsCleared');
     } catch (e) {
       $('clearLogs').textContent = t('btnClearLogs');
+      $('msg').textContent = t('diagError', [String(e && e.message ? e.message : e)]);
+    }
+  });
+
+  // İstatistikleri sıfırlama: yanlışlıkla silmemek için iki tıklama gerekir.
+  let statsArmedUntil = 0;
+  let statsResetTimer = null;
+  $('resetStats').addEventListener('click', async () => {
+    if (Date.now() > statsArmedUntil) {
+      statsArmedUntil = Date.now() + 3000;
+      $('resetStats').textContent = t('btnClearConfirm');
+      $('msg').textContent = t('msgClearConfirm');
+      clearTimeout(statsResetTimer);
+      statsResetTimer = setTimeout(() => {
+        $('resetStats').textContent = t('btnResetStats');
+        $('msg').textContent = '';
+      }, 3000);
+      return;
+    }
+    statsArmedUntil = 0;
+    clearTimeout(statsResetTimer);
+    try {
+      await browser.runtime.sendMessage({ type: 'resetStats' });
+      $('resetStats').textContent = t('btnResetStats');
+      $('msg').textContent = t('msgStatsReset');
+      refresh();
+    } catch (e) {
+      $('resetStats').textContent = t('btnResetStats');
       $('msg').textContent = t('diagError', [String(e && e.message ? e.message : e)]);
     }
   });

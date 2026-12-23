@@ -27,6 +27,29 @@
   "rateCta": { "message": "★ Rate add-on" },
   "rateDismiss": { "message": "No thanks" },
   "btnPreviewRate": { "message": "Preview rating prompt" },
+  "valueTitle": {
+    "message": "🛡️ $COUNT$ ad breaks skipped",
+    "placeholders": { "count": { "content": "$1", "example": "11" } }
+  },
+  "valueClean": {
+    "message": "$COUNT$ skipped without a curtain",
+    "placeholders": { "count": { "content": "$1", "example": "8" } }
+  },
+  "valueTime": {
+    "message": "~$MINUTES$ min of ads avoided",
+    "placeholders": { "minutes": { "content": "$1", "example": "5" } }
+  },
+  "disabledListTitle": {
+    "message": "Disabled channels ($COUNT$)",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "btnRemoveChannel": { "message": "Remove" },
+  "btnRemoveChannelTitle": {
+    "message": "Re-enable $CHANNEL$",
+    "placeholders": { "channel": { "content": "$1", "example": "somechannel" } }
+  },
+  "btnResetStats": { "message": "Reset stats" },
+  "msgStatsReset": { "message": "Stats reset." },
   "logStatsLabel": { "message": "Stats" },
   "advanced": { "message": "Advanced" },
   "optDebug": { "message": "Verbose logging (for testing)" },

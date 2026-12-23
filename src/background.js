@@ -1335,6 +1335,12 @@
       logs.length = 0;
       return browser.storage.local.set({ savedLogs: [] }).then(() => true);
     }
+    if (msg.type === 'resetStats') {
+      for (const k of Object.keys(stats)) stats[k] = 0;
+      const zeros = Object.assign({}, stats);
+      lastSavedStatsJson = JSON.stringify(zeros);
+      return browser.storage.local.set({ savedStats: zeros }).then(() => true);
+    }
     if (msg.type === 'contentLog' && sender.tab) {
       log('info', '[sayfa] ' + String(msg.msg).slice(0, 300));
       return;
