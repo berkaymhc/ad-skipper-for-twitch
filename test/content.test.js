@@ -500,20 +500,23 @@ test('puan isteği: 5. perdesiz atlatmadan sonra bannerda bir kez çıkar, rateN
   h.status('idle', { endedAfter: 30, adId: 5, endedAt: h.clock.now(), clean: true, adBreaks: 5, cleanAdBreaks: 5, adSeconds: 150 });
   await h.clock.advance(50);
   assert.strictEqual(h.storage.rateNudgeSeen, true, 'gösterildi işaretlenmeli');
+  assert.strictEqual(h.storage.rateBannerShows, 1, 'ilk gösterim sayılmalı');
   assert.strictEqual(el.style.pointerEvents, 'auto');
-  const [txt, link, close] = el.children;
+  const txt = el.querySelector('span');
+  const link = el.querySelector('a');
+  const close = el.querySelector('button');
   assert.strictEqual(txt.textContent, 'bannerEnded');
   assert.strictEqual(link.tagName, 'A');
   assert.strictEqual(link.href, 'https://addons.mozilla.org/addon/ad-skipper-for-twitch/reviews/');
   assert.strictEqual(link.textContent, 'rateCta');
   assert.strictEqual(close.textContent, '×');
 
-  // Süre dolunca görünmez olmalı ve tıklamaları engellememeli.
-  await h.clock.advance(9000);
+  // 15 sn süre dolunca görünmez olmalı ve tıklamaları engellememeli.
+  await h.clock.advance(15000);
   assert.strictEqual(el.style.opacity, '0');
   assert.strictEqual(el.style.pointerEvents, 'none');
 
-  // Sonraki temiz atlatmada bir daha puan isteği gelmez; normal "bitti" etiketi çıkar.
+  // Sonraki temiz atlatmada (6.) tekrar gelmez; normal "bitti" etiketi çıkar.
   h.status('idle', { endedAfter: 30, adId: 6, endedAt: h.clock.now(), clean: true, adBreaks: 6, cleanAdBreaks: 6, adSeconds: 180 });
   await h.clock.advance(50);
   assert.strictEqual(el.children.length, 0);
@@ -551,4 +554,74 @@ test('eski reklam bitişi (15 sn+) puan isteğini veya kutlamayı tetiklemez', a
   await h.clock.advance(50);
   assert.strictEqual(h.storage.rateNudgeSeen, undefined);
   assert.strictEqual(h.banner().textContent, 'bannerEnded');
+});
+
+test('puan bannerı: süre dolunca rateActionDone yazılmaz, tıklanınca/kapatılınca yazılır', async () => {
+  const h = boot();
+  await h.clock.advance(1000);
+  h.status('idle', { endedAfter: 30, adId: 41, endedAt: h.clock.now(), clean: true, adBreaks: 5, cleanAdBreaks: 5, adSeconds: 150 });
+  await h.clock.advance(15500);
+  assert.strictEqual(h.storage.rateNudgeSeen, true);
+  assert.strictEqual(h.storage.rateBannerShows, 1);
+  assert.strictEqual(h.storage.rateActionDone, undefined, 'süre dolunca rateActionDone set edilmemeli');
+
+  // Yeni bir örnekte bağlantıya tıklanınca rateActionDone = true
+  const h2 = boot();
+  await h2.clock.advance(1000);
+  h2.status('idle', { endedAfter: 30, adId: 42, endedAt: h2.clock.now(), clean: true, adBreaks: 5, cleanAdBreaks: 5, adSeconds: 150 });
+  await h2.clock.advance(50);
+  const link = h2.banner().querySelector('a');
+  for (const fn of link.listeners.click || []) fn({ target: link, stopPropagation() {} });
+  await h2.clock.advance(10);
+  assert.strictEqual(h2.storage.rateActionDone, true, 'linke tıklayınca rateActionDone set edilmeli');
+
+  // Tıklanmışsa 25. perdesiz atlatmada tekrar gösterilmez
+  h2.status('idle', { endedAfter: 30, adId: 44, endedAt: h2.clock.now(), clean: true, adBreaks: 25, cleanAdBreaks: 25, adSeconds: 750 });
+  await h2.clock.advance(50);
+  assert.strictEqual(h2.storage.rateBannerShows, 1, 'rateActionDone sonrası 25. atlatmada tekrar gösterilmemeli');
+
+  // Başka bir örnekte × kapatma düğmesine tıklanınca rateActionDone = true
+  const h3 = boot();
+  await h3.clock.advance(1000);
+  h3.status('idle', { endedAfter: 30, adId: 43, endedAt: h3.clock.now(), clean: true, adBreaks: 5, cleanAdBreaks: 5, adSeconds: 150 });
+  await h3.clock.advance(50);
+  const close = h3.banner().querySelector('button');
+  for (const fn of close.listeners.click || []) fn({ target: close, stopPropagation() {} });
+  await h3.clock.advance(10);
+  assert.strictEqual(h3.storage.rateActionDone, true, 'kapatma düğmesine tıklayınca rateActionDone set edilmeli');
+});
+
+test('puan bannerı: tıklanmadıysa 5, 25 ve 75. perdesiz atlatmada toplam en fazla 3 kez çıkar', async () => {
+  const h = boot();
+  await h.clock.advance(1000);
+
+  // 5. perdesiz atlatma -> 1. gösterim
+  h.status('idle', { endedAfter: 30, adId: 101, endedAt: h.clock.now(), clean: true, adBreaks: 5, cleanAdBreaks: 5, adSeconds: 150 });
+  await h.clock.advance(50);
+  assert.strictEqual(h.storage.rateBannerShows, 1);
+  assert.ok(h.banner().querySelector('a'));
+
+  // 24. perdesiz atlatma -> gösterilmez
+  h.status('idle', { endedAfter: 30, adId: 102, endedAt: h.clock.now(), clean: true, adBreaks: 24, cleanAdBreaks: 24, adSeconds: 720 });
+  await h.clock.advance(50);
+  assert.strictEqual(h.storage.rateBannerShows, 1);
+  assert.strictEqual(h.banner().querySelector('a'), null);
+
+  // 25. perdesiz atlatma -> 2. gösterim
+  h.status('idle', { endedAfter: 30, adId: 103, endedAt: h.clock.now(), clean: true, adBreaks: 25, cleanAdBreaks: 25, adSeconds: 750 });
+  await h.clock.advance(50);
+  assert.strictEqual(h.storage.rateBannerShows, 2);
+  assert.ok(h.banner().querySelector('a'));
+
+  // 75. perdesiz atlatma -> 3. ve son gösterim
+  h.status('idle', { endedAfter: 30, adId: 104, endedAt: h.clock.now(), clean: true, adBreaks: 75, cleanAdBreaks: 75, adSeconds: 2250 });
+  await h.clock.advance(50);
+  assert.strictEqual(h.storage.rateBannerShows, 3);
+  assert.ok(h.banner().querySelector('a'));
+
+  // 100. perdesiz atlatma -> artık hiç çıkmaz
+  h.status('idle', { endedAfter: 30, adId: 105, endedAt: h.clock.now(), clean: true, adBreaks: 101, cleanAdBreaks: 101, adSeconds: 3030 });
+  await h.clock.advance(50);
+  assert.strictEqual(h.storage.rateBannerShows, 3);
+  assert.strictEqual(h.banner().querySelector('a'), null);
 });

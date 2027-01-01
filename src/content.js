@@ -5,7 +5,8 @@
   const CURTAIN_ID = 'ttv-kesintisiz-curtain';
   const REVIEW_URL = 'https://addons.mozilla.org/addon/ad-skipper-for-twitch/reviews/';
   // Reklam arası bittikten sonra gösterilecekler:
-  const RATE_AFTER_CLEAN_SKIPS = 5; // bu kadar perdesiz atlatmadan sonra bir kez puan isteği
+  // Kullanıcı tıklayıp/kapatıp bitirene kadar en fazla 3 kez (5., 25., 75. perdesiz atlatmada).
+  const RATE_CLEAN_THRESHOLDS = [5, 25, 75];
   const MILESTONES = [10, 50, 100, 250, 500, 1000, 2500, 5000, 10000]; // kutlama eşikleri
   // Kullanıcıya görünen metinler _locales/*/messages.json'dan gelir.
   const t = (key, subs) => browser.i18n.getMessage(key, subs) || key;
@@ -74,39 +75,49 @@
     el.style.opacity = '1';
     if (autoHideMs) scheduleBannerHide(el, autoHideMs);
   }
-  // Reklam arası bittikten sonra bir kereliğine puan isteği: metin + tıklanabilir bağlantı + kapatma.
+  // Reklam arası bittikten sonra küçük, 2 satırlık puan kartı: metin + kapatma + mor hap "★ Puan ver" butonu.
   function showRatingBanner(secs) {
     const el = getBanner();
     if (!el) return false;
     clearTimeout(hideTimer);
     el.textContent = '';
     el.style.borderLeft = '4px solid #9147ff';
+    const top = document.createElement('div');
+    top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:10px;';
     const txt = document.createElement('span');
     txt.textContent = t('bannerEnded', [String(secs)]);
-    const link = document.createElement('a');
-    link.href = REVIEW_URL;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.textContent = t('rateCta');
-    link.style.cssText = 'display:inline-block;color:#fff;font-weight:700;margin:-4px 0 -4px 6px;padding:4px 2px;text-decoration:underline;text-underline-offset:2px;';
-    link.addEventListener('click', (ev) => {
-      ev.stopPropagation();
-      hideBanner();
-    });
     const close = document.createElement('button');
     close.type = 'button';
     close.textContent = '×';
     close.title = t('rateDismiss');
     close.setAttribute('aria-label', t('rateDismiss'));
-    close.style.cssText = 'background:transparent;border:0;color:#fff;font:inherit;font-size:16px;line-height:1;margin:-4px -4px -4px 4px;padding:4px;cursor:pointer;opacity:.75;';
+    close.style.cssText = 'background:transparent;border:0;color:#fff;font:inherit;font-size:16px;line-height:1;margin:-4px -4px -4px 0;padding:4px;cursor:pointer;opacity:.75;';
     close.addEventListener('click', (ev) => {
       ev.stopPropagation();
+      browser.storage.local.set({ rateActionDone: true }).catch(() => {});
       hideBanner();
     });
-    el.append(txt, link, close);
+    top.append(txt, close);
+
+    const bottom = document.createElement('div');
+    bottom.style.cssText = 'margin-top:6px;';
+    const link = document.createElement('a');
+    link.href = REVIEW_URL;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = t('rateCta');
+    link.style.cssText = 'display:inline-block;background:#9147ff;color:#fff;font-weight:700;padding:4px 10px;border-radius:999px;text-decoration:none;font-size:12px;line-height:1.3;';
+    link.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      browser.storage.local.set({ rateActionDone: true }).catch(() => {});
+      hideBanner();
+    });
+    bottom.appendChild(link);
+
+    el.append(top, bottom);
     el.style.pointerEvents = 'auto';
     el.style.opacity = '1';
-    scheduleBannerHide(el, 9000);
+    scheduleBannerHide(el, 15000);
     return true;
   }
   function hideBanner() {
@@ -546,22 +557,27 @@
     if (seenAdEnds.size > 50) seenAdEnds.delete(seenAdEnds.values().next().value);
 
     // Puan isteği yalnızca reklamı hiç perde çıkmadan atlatabildiğimiz anlarda: kullanıcı değeri yeni görmüş olur.
+    // Tıklanıp kapatılmadıysa en fazla 3 kez (5., 25., 75. perdesiz atlatmada) gösterilir.
     let nudgeShown = false;
-    if (status.clean && Number(status.cleanAdBreaks) >= RATE_AFTER_CLEAN_SKIPS) {
-      let stored = { rateNudgeSeen: false };
+    if (status.clean) {
+      let stored = { rateActionDone: false, rateBannerShows: 0, rateNudgeSeen: false };
       try {
-        stored = await browser.storage.local.get({ rateNudgeSeen: false });
+        stored = await browser.storage.local.get({ rateActionDone: false, rateBannerShows: 0, rateNudgeSeen: false });
       } catch (e) {
         /* yok say */
       }
-      if (!stored.rateNudgeSeen) {
-        if (!pageShowBanner || !isActive() || currentState !== 'idle') return;
-        try {
-          await browser.storage.local.set({ rateNudgeSeen: true });
-        } catch (e) {
-          /* yok say: yine de bir kez göster */
+      if (!stored.rateActionDone) {
+        const shows = Number(stored.rateBannerShows) || (stored.rateNudgeSeen ? 1 : 0);
+        const nextThreshold = RATE_CLEAN_THRESHOLDS[shows];
+        if (nextThreshold && Number(status.cleanAdBreaks) >= nextThreshold) {
+          if (!pageShowBanner || !isActive() || currentState !== 'idle') return;
+          try {
+            await browser.storage.local.set({ rateBannerShows: shows + 1, rateNudgeSeen: true });
+          } catch (e) {
+            /* yok say: yine de göster */
+          }
+          if (showRatingBanner(Number(status.endedAfter))) nudgeShown = true;
         }
-        if (showRatingBanner(Number(status.endedAfter))) nudgeShown = true;
       }
     }
     if (nudgeShown) return;
@@ -603,7 +619,9 @@
   }
 
   browser.runtime.onMessage.addListener((msg) => {
-    if (msg && msg.type === 'ttv-status') render(msg.status);
+    if (!msg) return;
+    if (msg.type === 'ttv-status') render(msg.status);
+    else if (msg.type === 'ttv-preview-rate-banner') showRatingBanner(30);
   });
 
   // Güvenlik ağı: "bitti" mesajı kaçarsa perde takılı kalmasın.

@@ -21,25 +21,24 @@
   }
   $('debugRow').hidden = !isDevInstall;
 
-  // Puan hatırlatıcısı: banner açıkken oynatıcıda reklam sonrası bir kez sorulur;
-  // bu kart, banner'ı hiç görmemiş kullanıcılar için yedektir. İkisi de aynı bayrağı kullanır.
-  const RATE_AFTER_AD_BREAKS = 5;
+  // Puan hatırlatıcısı: oynatıcıda 5. perdesiz atlatmada bir kez 9 sn gösterilir.
+  // Kullanıcı orada tıklayıp kapatmadıysa (rateActionDone=false), popup'ta 3. perdesiz
+  // atlatmadan sonra "Puan ver" veya "Gerek yok" seçilene kadar görünür.
+  const RATE_AFTER_CLEAN_SKIPS = 3;
   const SUPPORT_AFTER_AD_BREAKS = 50;
-  const initFlags = await browser.storage.local.get({ rateNudgeSeen: false, supportNudgeSeen: false });
-  let rateNudgeSeen = !!initFlags.rateNudgeSeen;
+  const initFlags = await browser.storage.local.get({ rateActionDone: false, supportNudgeSeen: false });
+  let rateActionDone = !!initFlags.rateActionDone;
   let supportNudgeSeen = !!initFlags.supportNudgeSeen;
-  let rateCardOpen = false; // kart şu an açık mı? (gerçek ya da önizleme)
   let ratePreview = false;
   let supportCardOpen = false;
   let supportPreview = false;
   let lastAdBreaks = 0;
   let lastCleanAdBreaks = 0;
   let lastAdSeconds = 0;
-  let lastShowBanner = true;
 
   browser.storage.onChanged.addListener((c) => {
-    if (c.rateNudgeSeen) {
-      rateNudgeSeen = !!c.rateNudgeSeen.newValue;
+    if (c.rateActionDone) {
+      rateActionDone = !!c.rateActionDone.newValue;
       updateRatePrompt();
     }
     if (c.supportNudgeSeen) {
@@ -49,13 +48,7 @@
   });
 
   function updateRatePrompt() {
-    if (!rateCardOpen && !ratePreview && !rateNudgeSeen && !lastShowBanner && lastCleanAdBreaks >= RATE_AFTER_AD_BREAKS) {
-      // İlk gösterimde "gösterildi" işaretlenir: bir daha asla (sessizce kapansa bile) gösterilmez.
-      rateCardOpen = true;
-      rateNudgeSeen = true;
-      browser.storage.local.set({ rateNudgeSeen: true }).catch(() => {});
-    }
-    $('ratePrompt').hidden = !(rateCardOpen || ratePreview);
+    $('ratePrompt').hidden = !(ratePreview || (!rateActionDone && lastCleanAdBreaks >= RATE_AFTER_CLEAN_SKIPS));
   }
 
   function updateSupportPrompt() {
@@ -205,7 +198,6 @@
         dd.textContent = s.stats[k];
         $('stats').append(dt, dd);
       }
-      lastShowBanner = !!s.settings.showBanner;
       lastAdBreaks = Number(s.stats.adBreaks) || 0;
       const cleanBreaks = Number(s.stats.cleanAdBreaks) || 0;
       lastCleanAdBreaks = cleanBreaks;
@@ -377,7 +369,8 @@
       updateSupportPrompt();
       return;
     }
-    rateCardOpen = false;
+    rateActionDone = true;
+    browser.storage.local.set({ rateActionDone: true, rateNudgeSeen: true }).catch(() => {});
     updateRatePrompt();
     updateSupportPrompt();
   }
@@ -387,6 +380,7 @@
     ratePreview = true;
     updateRatePrompt();
     $('ratePrompt').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (tabId >= 0) browser.tabs.sendMessage(tabId, { type: 'ttv-preview-rate-banner' }).catch(() => {});
   });
 
   function finishSupportPrompt() {

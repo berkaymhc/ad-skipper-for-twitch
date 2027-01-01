@@ -173,7 +173,7 @@ Requirements: Node.js and npm; Firefox for manual testing. The test harness is W
 
 ```sh
 npm install
-npm test          # unit + integration tests (74 tests)
+npm test          # unit + integration tests (76 tests)
 npm run lint      # Mozilla web-ext lint
 npm run canary    # check live Twitch playback endpoints (GQL token, Usher master, playlist, segment)
 npm run build     # writes web-ext-artifacts/ad_skipper_for_twitch-<version>.zip
@@ -186,7 +186,7 @@ The GitHub Actions workflow `.github/workflows/canary.yml` runs the same canary 
 
 ### How it was built and tested
 
-Development was AI-assisted, and every change was verified against real Twitch streams: 74 unit/integration tests (`npm test`), Mozilla `web-ext lint` (0 errors/warnings), and the Selenium/Firefox field-test harness under `tools/harness/` that records the extension log, player state and side-by-side screenshots (see the field test above). The shipped code is plain, unminified JavaScript.
+Development was AI-assisted, and every change was verified against real Twitch streams: 76 unit/integration tests (`npm test`), Mozilla `web-ext lint` (0 errors/warnings), and the Selenium/Firefox field-test harness under `tools/harness/` that records the extension log, player state and side-by-side screenshots (see the field test above). The shipped code is plain, unminified JavaScript.
 
 ### Project layout
 
